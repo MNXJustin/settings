@@ -272,7 +272,7 @@ void BluetoothSettings::setPowered(bool on)
     BluezQt::PendingCall *call = a->setPowered(on);
     connect(call, &BluezQt::PendingCall::finished, this, [this](BluezQt::PendingCall *c) {
         if (c->error() != BluezQt::PendingCall::NoError)
-            Q_EMIT actionFailed(QString(), plainError(c->error()));
+            Q_EMIT actionFailed(QString(), plainError(c->error(), c->errorText()));
         refresh();
     });
 }
@@ -294,7 +294,7 @@ void BluetoothSettings::stopScan()
         a->stopDiscovery();
 }
 
-QString BluetoothSettings::plainError(int error)
+QString BluetoothSettings::plainError(int error, const QString &reason)
 {
     switch (error) {
     case BluezQt::PendingCall::AuthenticationCanceled:
@@ -310,6 +310,11 @@ QString BluetoothSettings::plainError(int error)
     case BluezQt::PendingCall::NotReady:
         return i18n("Bluetooth is not ready. Turn it on and try again.");
     }
+    // BlueZ has a reason of its own for everything else (a headset that
+    // is paired but has no audio profile answers "br-connection-profile-
+    // unavailable"): say it, rather than leave the person with nothing
+    if (!reason.isEmpty())
+        return i18n("That did not work: %1", reason);
     return i18n("That did not work. Try again.");
 }
 
@@ -330,9 +335,9 @@ void BluetoothSettings::track(BluezQt::PendingCall *call, const QString &address
                 }
             }
             setCode(QString(), QString());
-            Q_EMIT pairingFinished(address, ok, ok ? QString() : plainError(c->error()));
+            Q_EMIT pairingFinished(address, ok, ok ? QString() : plainError(c->error(), c->errorText()));
         } else if (!ok) {
-            Q_EMIT actionFailed(address, plainError(c->error()));
+            Q_EMIT actionFailed(address, plainError(c->error(), c->errorText()));
         }
         refresh();
     });

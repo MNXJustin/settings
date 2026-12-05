@@ -8,6 +8,7 @@
 #include "pairingagent.h"
 
 #include <BluezQt/Device>
+#include <BluezQt/PendingCall>
 #include <KLocalizedContext>
 #include <KLocalizedString>
 #include <QDBusConnection>
@@ -357,6 +358,26 @@ private Q_SLOTS:
         }
         qInstallMessageHandler(previous);
         QVERIFY2(qmlWarnings.isEmpty(), qPrintable(qmlWarnings.join(QLatin1Char('\n'))));
+    }
+
+    // A headset that is paired but will not connect: BlueZ answers
+    // org.bluez.Error.Failed with a reason of its own. Say that reason
+    // instead of "That did not work", which leaves nobody any wiser.
+    void errorKeepsTheReasonBluezGave()
+    {
+        const QString reason = QStringLiteral("br-connection-profile-unavailable");
+        const QString shown = BluetoothSettings::plainError(BluezQt::PendingCall::Failed, reason);
+        QVERIFY2(shown.contains(reason),
+                 qPrintable(QStringLiteral("the message was \"%1\"").arg(shown)));
+
+        // the sentences we already write stay as they are
+        const QString known =
+            BluetoothSettings::plainError(BluezQt::PendingCall::AuthenticationFailed, reason);
+        QVERIFY(!known.contains(reason));
+        QVERIFY(!known.isEmpty());
+
+        // and with nothing to add, the old wording is kept
+        QVERIFY(!BluetoothSettings::plainError(BluezQt::PendingCall::Failed, QString()).isEmpty());
     }
 };
 
