@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "display.h"
+#include "hyprlanddisplay.h"
+#include "router.h"
 
 #include <KLocalizedString>
 #include <KScreen/Config>
@@ -267,7 +269,7 @@ QString outputName(const OutputPtr &output)
 
 DisplayConfig::DisplayConfig(QObject *parent)
     : QObject(parent)
-    , m_apply(applyThroughKScreen)
+    , m_apply(Router::isHyprlandSession() ? std::function<bool(const ConfigPtr &)>(HyprlandDisplay::apply) : applyThroughKScreen)
 {
     m_confirm.setInterval(1000);
     connect(&m_confirm, &QTimer::timeout, this, &DisplayConfig::tick);
@@ -295,6 +297,19 @@ DisplayConfig::~DisplayConfig()
 
 void DisplayConfig::load()
 {
+    // no KWin on Hyprland: the screens come from hyprctl
+    if (Router::isHyprlandSession()) {
+        m_config = HyprlandDisplay::read();
+        if (!m_config) {
+            setError(i18n("Raye can't read your display settings right now."));
+            return;
+        }
+        const OutputPtr primary = m_config->primaryOutput();
+        const auto list = connected();
+        m_selected = primary ? primary->id() : (list.isEmpty() ? -1 : list.first()->id());
+        Q_EMIT changed();
+        return;
+    }
     auto *operation = new KScreen::GetConfigOperation();
     connect(operation, &KScreen::ConfigOperation::finished, this, [this](KScreen::ConfigOperation *op) {
         if (op->hasError()) {
