@@ -69,6 +69,8 @@ private Q_SLOTS:
     void states()
     {
         QCOMPARE(state(QStringLiteral("null")), QStringLiteral("never"));
+        // an update cut short is finished first: the page says so, not "Something went wrong"
+        QCOMPARE(state(QStringLiteral("{phase: 'repairing', count: 188, checked: 5, restartNeeded: true}")), QStringLiteral("repairing"));
         QCOMPARE(state(QStringLiteral("{phase: 'idle', count: 0, checked: 0}")), QStringLiteral("never"));
         QCOMPARE(state(QStringLiteral("{phase: 'idle', count: 0, checked: 5}")), QStringLiteral("uptodate"));
         QCOMPARE(state(QStringLiteral("{phase: 'idle', count: 3, checked: 5}")), QStringLiteral("available"));

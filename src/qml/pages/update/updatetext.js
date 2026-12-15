@@ -6,7 +6,8 @@
 
 // One of: "paused", "armed", "restart", "installing", "install",
 // "downloading", "checking", "waiting", "error", "available", "uptodate",
-// "incomplete", "never", "restarting" (Restart now pressed while updates
+// "incomplete", "never", "repairing" (an update cut short is being
+// finished), "restarting" (Restart now pressed while updates
 // install in use: the PC restarts once they are in). "install": downloaded, and none of it needs a
 // restart; "installing": those install now, while the PC is in use.
 // "incomplete": nothing to install, in what could be read. It looks exactly
@@ -23,6 +24,9 @@ function pageState(u, now) {
         return u.armedAfterInstall ? "restarting" : "armed"
     if (u.installingNow)
         return "installing"
+    // an update cut short is finished before anything else can happen
+    if (phase === "repairing")
+        return "repairing"
     // "Check for updates" was pressed: "Checking" at once, until the state
     // file has the answer (a fresh install wrote nothing for seconds, and
     // the page used to sit on the button as if nothing happened)

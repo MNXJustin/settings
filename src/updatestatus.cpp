@@ -155,6 +155,7 @@ void UpdateStatus::reload()
         for (const QJsonValue &v : o.value(QStringLiteral("lastInstall")).toObject().value(QStringLiteral("packages")).toArray())
             m_installedPackages.append(v.toString());
         m_errorCode = o.value(QStringLiteral("error")).toObject().value(QStringLiteral("code")).toString();
+        m_errorDetail = o.value(QStringLiteral("error")).toObject().value(QStringLiteral("detail")).toString();
         m_armedThen = o.value(QStringLiteral("armed")).toObject().value(QStringLiteral("then")).toString();
         m_armedAfterInstall = o.value(QStringLiteral("armed")).toObject().value(QStringLiteral("afterInstall")).toBool();
         m_checkedEverything = o.value(QStringLiteral("checkedEverything")).toBool(true);

@@ -52,6 +52,8 @@ class UpdateStatus : public QObject
     // { time, count, firmware, ok, packages }, empty before the first install
     Q_PROPERTY(QVariantMap lastInstall READ lastInstall NOTIFY changed)
     Q_PROPERTY(QString errorCode READ errorCode NOTIFY changed)
+    // the package an install or a repair stopped on, when Raye Update names one
+    Q_PROPERTY(QString errorDetail READ errorDetail NOTIFY changed)
     // the last check read every place updates come from; a file from before
     // this key was written by a client that only knew the all-clear case
     Q_PROPERTY(bool checkedEverything READ checkedEverything NOTIFY changed)
@@ -110,6 +112,7 @@ public:
     QVariantList firmware() const { return m_firmware; }
     QVariantMap lastInstall() const { return m_lastInstall; }
     QString errorCode() const { return m_errorCode; }
+    QString errorDetail() const { return m_errorDetail; }
     bool checkedEverything() const { return m_checkedEverything; }
     QVariantList brokenSources() const { return m_brokenSources; }
     QString armedThen() const { return m_armedThen; }
@@ -215,6 +218,7 @@ private:
     QVariantList m_firmware;
     QVariantMap m_lastInstall;
     QString m_errorCode;
+    QString m_errorDetail;
     bool m_checkedEverything = true;
     QVariantList m_brokenSources;
     QString m_armedThen;

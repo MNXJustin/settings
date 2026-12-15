@@ -97,6 +97,13 @@ PageScaffold {
         case "no-space": return i18nc("@info", "There isn't enough free space to update. Free up some space and try again.")
         case "broken": return i18nc("@info", "Some updates can't be installed together. We'll try again later.")
         case "install-failed": return i18nc("@info", "Updates couldn't be installed. Your PC was not changed.")
+        case "interrupted": return i18nc("@info", "An earlier update was interrupted. Raye Update is repairing it.")
+        case "repair-failed": return page.status.errorDetail && page.status.errorDetail.indexOf(" ") < 0
+                              ? i18nc("@info %1 is a package name", "An earlier update was interrupted and %1 couldn't be repaired yet. We'll try again.", page.status.errorDetail)
+                              : i18nc("@info", "An earlier update was interrupted and couldn't be repaired yet. We'll try again.")
+        case "package-failed": return page.status.errorDetail
+                               ? i18nc("@info %1 is a package name", "%1 couldn't be installed. We'll try again later.", page.status.errorDetail)
+                               : i18nc("@info", "Updates couldn't be installed. We'll try again later.")
         case "firmware-failed": return i18nc("@info", "A firmware update couldn't be installed.")
         case "check-no-start":
         case "check-failed": return i18nc("@info", "We couldn't start checking for updates. Try again in a moment.")
@@ -239,6 +246,7 @@ PageScaffold {
                         case "downloading": return i18nc("@title", "Downloading updates")
                         case "installing": return i18nc("@title", "Installing updates")
                         case "install": return i18ncp("@title", "One update is ready to install", "%1 updates are ready to install", page.liveCount)
+                        case "repairing": return i18nc("@title", "Repairing an interrupted update")
                         case "checking": return i18nc("@title", "Checking for updates…")
                         case "waiting": return i18ncp("@title", "One update is waiting", "%1 updates are waiting", page.updateCount)
                         case "error": return i18nc("@title", "Updates need attention")
@@ -273,6 +281,7 @@ PageScaffold {
                         case "install": if (U.installWait(page.status) === "battery")
                                             return i18nc("@info", "Plug in your PC to install these updates.")
                                         return i18ncp("@info", "It installs without a restart.", "They install without a restart.", page.liveCount)
+                        case "repairing": return i18nc("@info", "An earlier update was interrupted. Repairing it… Keep your PC on.")
                         case "waiting": return page.waitText(page.status.reason)
                         case "error": return page.errorText(page.status.phase !== "error" && page.status.checkProblem
                                                             ? "check-" + page.status.checkProblem : page.status.errorCode)

@@ -368,6 +368,7 @@ private Q_SLOTS:
         QCOMPARE(u->firmware().first().toMap().value(QStringLiteral("device")).toString(), QStringLiteral("UEFI dbx"));
         QCOMPARE(u->lastInstall().value(QStringLiteral("count")).toInt(), 14);
         QCOMPARE(u->errorCode(), QStringLiteral("no-space"));
+        QCOMPARE(u->errorDetail(), QStringLiteral("tail"));
         QCOMPARE(u->armedThen(), QStringLiteral("shutdown"));
         QVERIFY(!u->armedAfterInstall());
         QCOMPARE(u->activeHoursStart(), 9);
