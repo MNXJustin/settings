@@ -1,3 +1,13 @@
+raye-settings (2.1.1) resolute; urgency=medium
+
+  * Raye 2.1: Bluetooth says why a device will not connect, in plain words
+    for the usual cases (earbuds in their case or connected to a phone, a
+    device that forgot this PC) and with BlueZ's own reason otherwise.
+  * Troubleshoot > Audio tells a sound chip that its driver or firmware did
+    not start apart from speakers that are not plugged in.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 16 Dec 2026 12:44:15 +0000
+
 raye-settings (2.0.2) resolute; urgency=high
 
   * Raye Update: an update cut short shows "Repairing an interrupted

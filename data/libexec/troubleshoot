@@ -56,7 +56,11 @@ check_audio() {
         result audio-output unknown
     elif ! sink=$(run wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null) \
         || printf '%s\n' "$sink" | grep -q 'node.name = "auto_null"'; then
-        problem audio-output plug-in-audio none
+        if sound_chip_not_started; then
+            problem audio-output audio-driver none
+        else
+            problem audio-output plug-in-audio none
+        fi
     else
         result audio-output ok
     fi
@@ -72,6 +76,20 @@ check_audio() {
         *)
             result audio-volume ok ;;
     esac
+}
+
+# a sound chip on the PC, but no sound card: its driver or firmware did not
+# start it (Intel laptops without the SOF firmware, for one)
+sound_chip_not_started() {
+    for card in "$root"/sys/class/sound/card*; do
+        [ -e "$card" ] && return 1
+    done
+    for class in "$root"/sys/bus/pci/devices/*/class; do
+        case $(cat "$class" 2>/dev/null) in
+            0x0403*) return 0 ;;
+        esac
+    done
+    return 1
 }
 
 # --- Internet connections ---------------------------------------------

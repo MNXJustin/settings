@@ -310,9 +310,21 @@ QString BluetoothSettings::plainError(int error, const QString &reason)
     case BluezQt::PendingCall::NotReady:
         return i18n("Bluetooth is not ready. Turn it on and try again.");
     }
-    // BlueZ has a reason of its own for everything else (a headset that
-    // is paired but has no audio profile answers "br-connection-profile-
-    // unavailable"): say it, rather than leave the person with nothing
+    // BlueZ's own reason ("br-connection-page-timeout"): the common ones in
+    // plain words, the others as they are rather than nothing
+    const QString why = reason.section(QLatin1String("-connection-"), -1);
+    if (why == QLatin1String("page-timeout") || why == QLatin1String("timeout"))
+        return i18n("The device did not answer. Make sure it is on and close to this PC, and not connected to "
+                    "another device such as your phone. Earbuds must be out of their case.");
+    if (why == QLatin1String("key-missing") || why == QLatin1String("refused")
+        || why == QLatin1String("aborted-by-remote"))
+        return i18n("The device does not know this PC any more. Remove it here, put it in pairing mode, "
+                    "then add it again.");
+    if (why == QLatin1String("profile-unavailable"))
+        return i18n("The device is paired, but the sound service did not take it. Restart the PC, then "
+                    "connect it again.");
+    if (why == QLatin1String("busy") || why == QLatin1String("concurrent-connection-limit"))
+        return i18n("Bluetooth is busy. Wait a moment, then try again.");
     if (!reason.isEmpty())
         return i18n("That did not work: %1", reason);
     return i18n("That did not work. Try again.");

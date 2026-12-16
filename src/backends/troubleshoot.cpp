@@ -96,6 +96,7 @@ const RemedyWords remedyWords[] = {
 // Problems Raye cannot fix itself: what to do instead.
 const RemedyWords adviceWords[] = {
     {"plug-in-audio", kli18n("No speakers or headphones were found. Plug them in or turn them on, then try again.")},
+    {"audio-driver", kli18n("Your PC has a sound chip, but its driver or firmware did not start it. Install the updates in System > Raye Update and restart. If it stays silent, ask for help in Raye Community or on Discord.")},
     {"sign-in", kli18n("This network asks you to sign in. Open your browser to see its sign-in page.")},
     {"no-adapter", kli18n("No Bluetooth adapter was found. If your PC has one, it may be turned off in its firmware settings.")},
     {"hardware-switch", kli18n("Bluetooth is turned off by a switch or a key on your PC. Turn it on there, or turn off airplane mode.")},

@@ -507,6 +507,19 @@ private Q_SLOTS:
         QVERIFY(r.out.contains(QStringLiteral("check audio-service problem restart-audio user\n")));
         QVERIFY(r.out.contains(QStringLiteral("check audio-output problem plug-in-audio none\n")));
         QVERIFY(r.out.contains(QStringLiteral("check audio-volume problem unmute user\n")));
+
+        // a sound chip that its driver or firmware did not start
+        const QString root = home.filePath(QStringLiteral("root"));
+        QDir().mkpath(root + QStringLiteral("/sys/bus/pci/devices/0000:00:1f.3"));
+        QFile chip(root + QStringLiteral("/sys/bus/pci/devices/0000:00:1f.3/class"));
+        QVERIFY(chip.open(QIODevice::WriteOnly));
+        chip.write("0x040380\n");
+        chip.close();
+        r = runHelper(bin, home.path(), root, {QStringLiteral("check"), QStringLiteral("audio")});
+        QVERIFY(r.out.contains(QStringLiteral("check audio-output problem audio-driver none\n")));
+        QDir().mkpath(root + QStringLiteral("/sys/class/sound/card0"));
+        r = runHelper(bin, home.path(), root, {QStringLiteral("check"), QStringLiteral("audio")});
+        QVERIFY(r.out.contains(QStringLiteral("check audio-output problem plug-in-audio none\n")));
     }
 
     void helperNetwork()

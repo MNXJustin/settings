@@ -379,6 +379,25 @@ private Q_SLOTS:
         // and with nothing to add, the old wording is kept
         QVERIFY(!BluetoothSettings::plainError(BluezQt::PendingCall::Failed, QString()).isEmpty());
     }
+
+    // the reasons people meet most get words instead of BlueZ's code
+    void commonReasonsInPlainWords()
+    {
+        const auto shown = [](const char *reason) {
+            return BluetoothSettings::plainError(BluezQt::PendingCall::Failed, QString::fromLatin1(reason));
+        };
+        // earbuds still in their case or connected to a phone
+        for (const char *reason : {"br-connection-page-timeout", "br-connection-timeout", "le-connection-timeout"}) {
+            QVERIFY2(shown(reason).contains(QStringLiteral("phone")), reason);
+            QVERIFY(!shown(reason).contains(QLatin1String(reason)));
+        }
+        // the device was reset and forgot this PC
+        QVERIFY(shown("br-connection-key-missing").contains(QStringLiteral("add it again")));
+        QVERIFY(shown("le-connection-key-missing").contains(QStringLiteral("add it again")));
+        QVERIFY(shown("br-connection-profile-unavailable").contains(QStringLiteral("sound")));
+        // anything else keeps BlueZ's reason
+        QVERIFY(shown("br-connection-lmp-protocol-error").contains(QStringLiteral("br-connection-lmp-protocol-error")));
+    }
 };
 
 QTEST_MAIN(TestBluetooth)
