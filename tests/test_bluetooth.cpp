@@ -360,12 +360,11 @@ private Q_SLOTS:
         QVERIFY2(qmlWarnings.isEmpty(), qPrintable(qmlWarnings.join(QLatin1Char('\n'))));
     }
 
-    // A headset that is paired but will not connect: BlueZ answers
-    // org.bluez.Error.Failed with a reason of its own. Say that reason
-    // instead of "That did not work", which leaves nobody any wiser.
+    // BlueZ answers org.bluez.Error.Failed with a reason of its own. A
+    // reason without plain words is said as it is, rather than nothing.
     void errorKeepsTheReasonBluezGave()
     {
-        const QString reason = QStringLiteral("br-connection-profile-unavailable");
+        const QString reason = QStringLiteral("br-connection-sdp-search");
         const QString shown = BluetoothSettings::plainError(BluezQt::PendingCall::Failed, reason);
         QVERIFY2(shown.contains(reason),
                  qPrintable(QStringLiteral("the message was \"%1\"").arg(shown)));
