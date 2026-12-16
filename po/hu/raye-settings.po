@@ -6590,7 +6590,7 @@ msgstr "Problémák keresése…"
 msgid "Raye found a problem it can fix."
 msgid_plural "Raye found problems it can fix."
 msgstr[0] "A Raye talált egy javítható problémát."
-msgstr[1] "A Raye %1 javítható problémát talált."
+msgstr[1] "A Raye javítható problémákat talált."
 
 msgid "Fixing problems…"
 msgstr "Problémák javítása…"
@@ -11636,3 +11636,77 @@ msgid "After %1 hour"
 msgid_plural "After %1 hours"
 msgstr[0] "%1 óra múlva"
 msgstr[1] "%1 óra múlva"
+
+msgctxt "@info a Bluetooth device"
+msgid "Does your device show this code?"
+msgstr "Ezt a kódot látja az eszközén?"
+
+msgctxt "@info a Bluetooth device"
+msgid "On your device, type this code, then press Enter:"
+msgstr "Írja be ezt a kódot az eszközén, majd nyomja meg az Entert:"
+
+msgctxt "@action:button a Bluetooth code"
+msgid "Yes"
+msgstr "Igen"
+
+msgctxt "@action:button a Bluetooth code"
+msgid "No"
+msgstr "Nem"
+
+msgctxt "@info"
+msgid "One thing below needs your attention."
+msgid_plural "%1 things below need your attention."
+msgstr[0] "Az alábbi egy elem figyelmet igényel."
+msgstr[1] "Az alábbi %1 elem figyelmet igényel."
+
+msgctxt "@info"
+msgid "Comes up when you tap or click a place to type. The keyboard button in the taskbar opens and closes it."
+msgstr "Akkor jelenik meg, ha egy beviteli mezőre koppint vagy kattint. A tálcán lévő billentyűzet gomb megnyitja és bezárja."
+
+msgctxt "@title:group"
+msgid "Start icon size"
+msgstr "A Start ikonjainak mérete"
+
+msgctxt "@item Start icon size"
+msgid "Normal"
+msgstr "Normál"
+
+msgctxt "@item Start icon size"
+msgid "Large"
+msgstr "Nagy"
+
+msgctxt "@info"
+msgid "Device Portal isn't running. Turn it off and on again; if it still fails, see the log below."
+msgstr "Az Eszközportál nem fut. Kapcsolja ki, majd be újra; ha továbbra sem működik, nézze meg az alábbi naplót."
+
+msgctxt "@title:group"
+msgid "Lock screen content"
+msgstr "A zárolási képernyő tartalma"
+
+msgctxt "@title"
+msgid "Show the clock"
+msgstr "Óra megjelenítése"
+
+msgctxt "@title"
+msgid "Show the date"
+msgstr "Dátum megjelenítése"
+
+msgctxt "@title"
+msgid "Show the media card"
+msgstr "Médiakártya megjelenítése"
+
+msgctxt "@title DankMaterialShell is a product name"
+msgid "Use DankMaterialShell on Hyprland"
+msgstr "A DankMaterialShell használata Hyprlandon"
+
+msgctxt "@info"
+msgid "Downloading and installing DankMaterialShell. This can take a few minutes."
+msgstr "A DankMaterialShell letöltése és telepítése. Ez néhány percig is eltarthat."
+
+msgctxt "@info"
+msgid "DankMaterialShell couldn't be set up. Check that you're connected to the internet, then try again."
+msgstr "A DankMaterialShell beállítása nem sikerült. Ellenőrizze az internetkapcsolatot, majd próbálja újra."
+
+msgctxt "@info"
+msgid "A community bar, launcher and notifications instead of Raye's taskbar and Start, on Hyprland only. Raye downloads it from its makers (Dux Labs) the first time. Turn it off to get Raye's taskbar back."
+msgstr "Közösségi sáv, indító és értesítések a Raye tálcája és Start menüje helyett, csak Hyprlandon. A Raye az első alkalommal letölti a készítőitől (Dux Labs). Kapcsolja ki, hogy visszakapja a Raye tálcáját."
