@@ -263,6 +263,25 @@
         ]
     },
     {
+        "id": "system/display#custom-resolution",
+        "label": "Custom resolution",
+        "label_fr": "Résolution personnalisée",
+        "label_es": "Resolución personalizada",
+        "label_de": "Benutzerdefinierte Auflösung",
+        "label_pt": "Resolução personalizada",
+        "label_it": "Risoluzione personalizzata",
+        "label_uk": "Власна роздільна здатність",
+        "keywords": [
+            "custom",
+            "resolution",
+            "stretched",
+            "520hz",
+            "240hz",
+            "refresh rate",
+            "1080x1080"
+        ]
+    },
+    {
         "id": "system/display#adaptive-sync",
         "label": "Adaptive sync",
         "label_fr": "Synchronisation adaptative",

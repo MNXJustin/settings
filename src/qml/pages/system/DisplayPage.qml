@@ -18,6 +18,7 @@ PageScaffold {
     NightLightSettings { id: nightLight }
     DisplayIdentify { id: identify; outputs: display.outputs }
     DisplayKeepDialog { config: display }
+    DisplayCustomDialog { id: customDialog; config: display }
 
     readonly property var screens: display.outputs
     readonly property bool several: screens.length > 1
@@ -257,6 +258,15 @@ PageScaffold {
         textRole: "text"
         currentIndex: display.refreshIndex
         onActivated: (index) => display.setRefreshRate(index)
+    }
+    ButtonCard {
+        searchId: "custom-resolution"
+        title: i18n("Custom resolution")
+        description: i18n("Use a resolution or refresh rate your screen does not list")
+        iconName: "preferences-desktop-display"
+        enabled: display.ready
+        buttonText: i18nc("@action:button", "Create")
+        onButtonClicked: customDialog.start()
     }
     ToggleCard {
         searchId: "adaptive-sync"

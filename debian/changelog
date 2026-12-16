@@ -1,3 +1,14 @@
+raye-settings (2.0.4) resolute; urgency=medium
+
+  * Raye 2.5: Display works on Hyprland, where it read and set the screens
+    through KWin that is not there: they now come from hyprctl and are kept
+    in the screens block of the Hyprland user.conf.
+  * Display can set a resolution and a refresh rate the screen does not list
+    (past 240 Hz too) on KWin desktops, with the usual 15 seconds to keep it.
+    On Hyprland it only starts the ones the screen lists.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 16 Dec 2026 14:00:00 +0000
+
 raye-settings (2.0.3) resolute; urgency=medium
 
   * Raye 2.5: Bluetooth says why a device will not connect, in plain words

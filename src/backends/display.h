@@ -39,6 +39,10 @@ QString resolutionText(const QSize &size, bool recommended);
 // The mode for a resolution and a rate: the closest rate when the
 // exact one is missing.
 QString modeFor(const KScreen::ModeList &modes, const QSize &size, double hz);
+// A resolution and rate worth sending to a screen: 320 x 200 up to 16384 x
+// 16384, 1 to 1000 Hz (past 240 Hz is allowed: some screens list less than
+// they can do), and not more than 8 gigapixels a second.
+bool validCustomMode(const QSize &size, double hz);
 
 // The scale Raye suggests for a screen, in percent: the pixel density
 // over 110 dpi (a desk screen seen from arm's length), to the nearest
@@ -74,6 +78,7 @@ class DisplayConfig : public QObject
     Q_PROPERTY(QVariantList resolutions READ resolutions NOTIFY changed)   // [{ text, width, height, recommended }]
     Q_PROPERTY(int resolutionIndex READ resolutionIndex NOTIFY changed)
     Q_PROPERTY(QVariantList refreshRates READ refreshRates NOTIFY changed) // [{ text, hz }]
+    Q_PROPERTY(QSize currentSize READ currentSize NOTIFY changed)
     Q_PROPERTY(int refreshIndex READ refreshIndex NOTIFY changed)
     Q_PROPERTY(int scale READ scale NOTIFY changed)                        // percent
     Q_PROPERTY(int recommendedScale READ recommendedScale NOTIFY changed)
@@ -107,6 +112,8 @@ public:
     QVariantList resolutions() const;
     int resolutionIndex() const;
     QVariantList refreshRates() const;
+    // the resolution of the selected screen, empty when it has none
+    QSize currentSize() const;
     int refreshIndex() const;
     int scale() const;
     int recommendedScale() const;
@@ -126,6 +133,8 @@ public:
     Q_INVOKABLE void setResolution(int index);
     Q_INVOKABLE void setRefreshRate(int index);
     Q_INVOKABLE void setOrientation(int degrees);
+    // A resolution and rate the screen does not list; false when they are refused.
+    Q_INVOKABLE bool addCustomMode(int width, int height, double hz);
     // "extend", "duplicate", or "only" with the output id that stays on
     Q_INVOKABLE void setMode(const QString &mode, int outputId = -1);
     // Changes that apply at once.

@@ -207,6 +207,16 @@ private Q_SLOTS:
         QCOMPARE(modeFor(laptopModes(), QSize(3840, 2160), 60.0), QString());
     }
 
+    void customModes()
+    {
+        QVERIFY(validCustomMode(QSize(1920, 1080), 520.0));
+        QVERIFY(validCustomMode(QSize(1080, 1080), 60.0));
+        QVERIFY(!validCustomMode(QSize(0, 1080), 60.0));
+        QVERIFY(!validCustomMode(QSize(1920, 1080), 0.0));
+        QVERIFY(!validCustomMode(QSize(1920, 1080), 1001.0));
+        QVERIFY(!validCustomMode(QSize(16384, 16384), 240.0));
+    }
+
     void scales()
     {
         // 15.6" 1080p laptop, 13.3" 1080p, 24" 1080p desk, 27" 4K, a TV

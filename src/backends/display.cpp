@@ -66,6 +66,13 @@ QList<double> refreshRates(const ModeList &modes, const QSize &size)
     return rates;
 }
 
+bool validCustomMode(const QSize &size, double hz)
+{
+    constexpr double maxPixelsPerSecond = 8e9;
+    return size.width() >= 320 && size.height() >= 200 && size.width() <= 16384 && size.height() <= 16384 && hz >= 1.0 && hz <= 1000.0
+        && double(size.width()) * size.height() * hz <= maxPixelsPerSecond;
+}
+
 QString refreshText(double hz)
 {
     const double rounded = std::round(hz * 100.0) / 100.0;
@@ -604,6 +611,56 @@ void DisplayConfig::setRefreshRate(int index)
     o->setCurrentModeId(mode);
     refreshLogicalSize(m_config, o);
     apply(true);
+}
+
+QSize DisplayConfig::currentSize() const
+{
+    const OutputPtr o = selectedOutput();
+    const ModePtr mode = o ? o->currentMode() : ModePtr();
+    return mode ? mode->size() : QSize();
+}
+
+bool DisplayConfig::addCustomMode(int width, int height, double hz)
+{
+    const OutputPtr o = selectedOutput();
+    const QSize size(width, height);
+    if (!o || !DisplayLogic::validCustomMode(size, hz)) {
+        setError(i18n("That resolution can't be used. Nothing was changed."));
+        return false;
+    }
+    QString id = DisplayLogic::modeFor(o->modes(), size, hz);
+    const ModePtr listed = o->mode(id);
+    if (!listed || listed->size() != size || std::abs(double(listed->refreshRate()) - hz) > 0.01) {
+        // Hyprland only starts modes the screen lists: no timings are made for it yet
+        if (Router::isHyprlandSession()) {
+            setError(i18n("This screen does not list that resolution. Nothing was changed."));
+            return false;
+        }
+        id = QStringLiteral("custom-%1x%2@%3").arg(width).arg(height).arg(hz, 0, 'f', 2);
+        auto mode = KScreen::ModePtr::create();
+        mode->setId(id);
+        mode->setSize(size);
+        mode->setRefreshRate(float(hz));
+        KScreen::ModeList modes = o->modes();
+        modes.insert(id, mode);
+        o->setModes(modes);
+        // KWin builds the timings of a mode it does not know from this list
+        if (o->capabilities().testFlag(Output::Capability::CustomModes)) {
+            auto custom = o->customModes();
+            KScreen::ModeInfo info;
+            info.size = size;
+            info.refreshRate = float(hz);
+            info.flags = KScreen::ModeInfo::Flags(KScreen::ModeInfo::Flag::Custom) | KScreen::ModeInfo::Flag::ReducedBlanking;
+            custom.append(info);
+            o->setCustomModes(custom);
+        }
+    }
+    rememberBefore();
+    o->setCurrentModeId(id);
+    refreshLogicalSize(m_config, o);
+    place(o->id(), o->pos());
+    apply(true);
+    return true;
 }
 
 void DisplayConfig::setOrientation(int degrees)
