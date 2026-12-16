@@ -1,6 +1,6 @@
-raye-settings (2.1.1) resolute; urgency=medium
+raye-settings (2.0.3) resolute; urgency=medium
 
-  * Raye 2.1: Bluetooth says why a device will not connect, in plain words
+  * Raye 2.5: Bluetooth says why a device will not connect, in plain words
     for the usual cases (earbuds in their case or connected to a phone, a
     device that forgot this PC) and with BlueZ's own reason otherwise.
   * Troubleshoot > Audio tells a sound chip that its driver or firmware did
