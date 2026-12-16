@@ -102,6 +102,7 @@ Q_SIGNALS:
 
 private:
     void readInstalled();
+    QStringList choosableLocales() const;
     void write(const QString &group, const QString &key, const QString &value);
     void askSystemToFollow(const QString &language, const QString &formats);
 

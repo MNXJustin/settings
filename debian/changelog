@@ -1,5 +1,6 @@
 raye-settings (2.0.4) resolute; urgency=medium
 
+<<<<<<< HEAD
   * Raye 2.5: Display works on Hyprland, where it read and set the screens
     through KWin that is not there: they now come from hyprctl and are kept
     in the screens block of the Hyprland user.conf.
@@ -8,6 +9,13 @@ raye-settings (2.0.4) resolute; urgency=medium
     On Hyprland it only starts the ones the screen lists.
 
  -- techoraye <techoraye@users.noreply.github.com>  Wed, 16 Dec 2026 14:00:00 +0000
+=======
+  * Russian is offered as plain Russian (Russia) in Language and in Regional
+    format, not only as Russian (Ukraine); the same goes for any language
+    whose own country was not made on the PC yet.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 16 Dec 2026 13:20:00 +0000
+>>>>>>> 0e1d5e2 (Offer plain Russian (Russia) in Language and Regional format when only ru_UA is made.)
 
 raye-settings (2.0.3) resolute; urgency=medium
 

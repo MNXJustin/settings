@@ -213,6 +213,13 @@ QList<RegionSettings::Language> RegionSettings::usableLanguages(const QStringLis
         if (code.startsWith(QLatin1String("en")) || code.contains(QLatin1Char('@')))
             continue;
         QString locale = localeFor(code, locales);
+        // only another country's variant is installed (ru_UA for Russian):
+        // the language's own country, which can be made, is the plain one
+        const QString usual = QLocale(code).name() + QStringLiteral(".UTF-8");
+        const QString installedTerritory = locale.section(QLatin1Char('_'), 1).section(QLatin1Char('.'), 0, 0);
+        if (!code.contains(QLatin1Char('_')) && locale != usual && !locales.contains(usual) && producible.contains(usual)
+            && (locale.isEmpty() || installedTerritory != preferredTerritory))
+            locale = usual;
         if (locale.isEmpty())
             locale = localeFor(code, producible);
         if (!locale.isEmpty())
@@ -283,10 +290,22 @@ QString RegionSettings::languageName() const
     return nameOf(code);
 }
 
+// The locales of this PC, and the one each language is shown with: a
+// language whose own country was not made yet is offered all the same
+QStringList RegionSettings::choosableLocales() const
+{
+    QStringList all = m_locales;
+    for (const Language &l : m_languages) {
+        if (!all.contains(l.locale))
+            all << l.locale;
+    }
+    return all;
+}
+
 QVariantList RegionSettings::formats() const
 {
     QVariantList list;
-    for (const QString &locale : m_locales) {
+    for (const QString &locale : choosableLocales()) {
         if (locale.contains(QLatin1Char('@')))
             continue;
         list << QVariantMap{{QStringLiteral("locale"), locale}, {QStringLiteral("name"), nameOf(locale)}};
@@ -436,7 +455,7 @@ void RegionSettings::askSystemToFollow(const QString &language, const QString &f
 
 void RegionSettings::setFormat(const QString &locale)
 {
-    if (!locale.isEmpty() && !m_locales.contains(locale))
+    if (!locale.isEmpty() && !choosableLocales().contains(locale))
         return;
     if (locale == format())
         return;
