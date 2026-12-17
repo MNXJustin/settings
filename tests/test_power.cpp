@@ -351,12 +351,13 @@ private Q_SLOTS:
         PowerSettings p(client(), m_dir.path(), nullptr);
         // on battery by default: the laptop lasts longer without anyone opening Settings
         QCOMPARE(p.energySaverAt(), 100);
-        QVERIFY(p.energySaverDims());
+        // unplugging must not dim the screen by itself
+        QVERIFY(!p.energySaverDims());
         p.setEnergySaverAt(30);
-        p.setEnergySaverDims(false);
+        p.setEnergySaverDims(true);
         KConfig own(home(u"raye-settingsrc"_s), KConfig::SimpleConfig);
         QCOMPARE(own.group(u"EnergySaver"_s).readEntry("TurnOnAt", 0), 30);
-        QCOMPARE(own.group(u"EnergySaver"_s).readEntry("LowerBrightness", true), false);
+        QCOMPARE(own.group(u"EnergySaver"_s).readEntry("LowerBrightness", false), true);
         p.setEnergySaverAt(500);
         QCOMPARE(p.energySaverAt(), 100);
         QVERIFY(!p.energySaverAutoAvailable()); // nothing installed under the test root

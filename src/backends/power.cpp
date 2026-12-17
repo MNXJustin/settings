@@ -478,7 +478,7 @@ void PowerSettings::setEnergySaverAt(int percent)
 
 bool PowerSettings::energySaverDims() const
 {
-    return m_own->group(QStringLiteral("EnergySaver")).readEntry("LowerBrightness", true);
+    return m_own->group(QStringLiteral("EnergySaver")).readEntry("LowerBrightness", false);
 }
 
 void PowerSettings::setEnergySaverDims(bool on)

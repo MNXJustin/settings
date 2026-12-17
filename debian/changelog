@@ -1,3 +1,11 @@
+raye-settings (2.0.6) resolute; urgency=medium
+
+  * Lowering the screen brightness when Energy saver is on is now off until
+    the person turns it on; unplugging the charger no longer dims the screen
+    by itself.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 17 Dec 2026 08:00:00 +0000
+
 raye-settings (2.0.5) resolute; urgency=medium
 
   * Russian is offered as plain Russian (Russia) in Language and in Regional
