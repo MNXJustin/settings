@@ -1,3 +1,12 @@
+raye-settings (2.0.7) resolute; urgency=medium
+
+  * Raye 2.5: Settings follows the Windows 10 or Windows 11 look: square
+    corners, flat launch tiles and a bar on the chosen category in the
+    Windows 10 look.
+  * New "About Raye Linux" box in System > About (version, edition, kernel).
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 22:21:47 +0000
+
 raye-settings (2.0.6) resolute; urgency=medium
 
   * Lowering the screen brightness when Energy saver is on is now off until
