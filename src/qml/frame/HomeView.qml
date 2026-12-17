@@ -176,7 +176,8 @@ FocusScope {
                 Layout.fillWidth: true
                 Layout.topMargin: Theme.s8
                 columnCount: home.width >= 1000 ? 3 : home.width >= 680 ? 2 : 1
-                visible: shownCount > 0
+                // the Windows 10 launch screen is the tiles alone
+                visible: shownCount > 0 && !Theme.windows10
             }
         }
     }

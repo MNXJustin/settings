@@ -2,7 +2,8 @@
 // The navigation pane beside every page: who is signed in, "Find a
 // setting", Home, then the categories. The chosen item has a soft fill
 // and the accent pill, which slides to the next item instead of
-// jumping. "expanded" is 300 px wide; "compact" shows the icons only
+// jumping. In the Windows 10 look the list is flat: the chosen item has
+// no fill, only a full-height accent bar on its edge. "expanded" is 300 px wide; "compact" shows the icons only
 // (56 px) with the name as a tooltip, and its search icon asks the
 // window to open the full pane.
 import QtQuick
@@ -136,10 +137,13 @@ FocusScope {
             // the pill: one for the list, it slides from item to item
             AccentPill {
                 id: pill
+                objectName: "navPill"
                 parent: list.contentItem
                 z: 2
-                x: Theme.s3 + 1
+                x: Theme.windows10 ? Theme.s3 - 2 : Theme.s3 + 1
+                width: Theme.windows10 ? 4 : implicitWidth
                 readonly property Item target: list.currentItem
+                height: Theme.windows10 && target ? target.height : implicitHeight
                 visible: target !== null
                 y: target ? target.y + (target.height - height) / 2 : 0
                 Behavior on y {
@@ -183,7 +187,7 @@ FocusScope {
                 anchors.fill: parent
                 radius: Theme.radiusControl
                 color: button.down ? Theme.subtlePressed
-                     : button.selected ? Theme.subtleHover
+                     : button.selected && !Theme.windows10 ? Theme.subtleHover
                      : button.hovered ? Theme.subtleHover : "transparent"
                 Behavior on color { ColorAnimation { duration: Theme.durationFaster } }
             }

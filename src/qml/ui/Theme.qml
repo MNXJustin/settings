@@ -16,6 +16,7 @@ pragma Singleton
 
 import QtQuick
 import org.kde.kirigami as Kirigami
+import org.raye.settings
 
 QtObject {
     id: theme
@@ -142,9 +143,21 @@ QtObject {
     readonly property int s7: 24
     readonly property int s8: 32
 
-    readonly property real radiusControl: 6        // buttons, fields, cards, info bars
-    readonly property real radiusOverlay: 8        // popups, dialogs, tiles
-    readonly property real radiusSmall: 2          // progress, slider rails
+    // --- the look: rayeshellrc [Appearance] Look ------------------------
+    // "windows11" (the default) or "windows10", the switch the taskbar,
+    // Start and every Raye app follow (raye-tokens.json "looks", the same
+    // as org.raye.ui Tokens): Windows 10 squares every corner, lays the
+    // launch screen out as flat tiles and marks the chosen row of the
+    // pane with a full-height bar. forceLook pins it (gallery, tests).
+    property string forceLook: ""
+    readonly property ShellLook _shellLook: ShellLook {}
+    readonly property string look: forceLook === "windows10" || forceLook === "windows11" ? forceLook
+                                 : forceLook !== "" ? "windows11" : _shellLook.look
+    readonly property bool windows10: look === "windows10"
+
+    readonly property real radiusControl: windows10 ? 0 : 6   // buttons, fields, cards, info bars
+    readonly property real radiusOverlay: windows10 ? 0 : 8   // popups, dialogs, tiles
+    readonly property real radiusSmall: windows10 ? 0 : 2     // progress, slider rails
 
     readonly property int controlHeight: 32
     readonly property int controlMinWidth: 120     // the right side of a card

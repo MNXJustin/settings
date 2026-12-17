@@ -103,6 +103,27 @@
             ]
         },
         {
+            "id": "system/about#about-raye",
+            "label": "About Raye Linux",
+            "label_fr": "À propos de Raye Linux",
+            "label_es": "Acerca de Raye Linux",
+            "label_de": "Über Raye Linux",
+            "label_pt": "Sobre o Raye Linux",
+            "label_it": "Informazioni su Raye Linux",
+            "label_uk": "Про Raye Linux",
+            "keywords": [
+                "winver",
+                "version",
+                "build",
+                "about"
+            ],
+            "keywords_fr": [
+                "winver",
+                "version",
+                "à propos"
+            ]
+        },
+        {
             "id": "system/about#licence",
             "label": "Raye Linux is free software",
             "label_fr": "Raye Linux est un logiciel libre",

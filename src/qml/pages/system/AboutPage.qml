@@ -142,6 +142,17 @@ PageScaffold {
         target: "privacy/device-security"
     }
     Card {
+        searchId: "about-raye"
+        objectName: "aboutRayeCard"
+        iconName: "org.raye.settings"
+        iconFallback: "start-here"
+        title: i18nc("@title", "About Raye Linux")
+        description: i18nc("@info", "The version, edition and kernel in a small box")
+        clickable: true
+        actionGlyph: "chevron-right"
+        onClicked: aboutRaye.open()
+    }
+    Card {
         searchId: "licence"
         iconName: "org.raye.settings"
         iconFallback: "raye-eye"
@@ -150,6 +161,12 @@ PageScaffold {
         clickable: true
         actionGlyph: "chevron-right"
         onClicked: licence.open()
+    }
+
+    AboutRayeDialog {
+        id: aboutRaye
+        objectName: "aboutRaye"
+        device: info
     }
 
     AboutRenameDialog {
