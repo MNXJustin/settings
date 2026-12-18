@@ -55,6 +55,13 @@ bool validId(const QString &id)
     return !id.isEmpty() && re.match(id).hasMatch();
 }
 
+// the welcome of a desktop greets that desktop only: it is not an app the
+// person had open, so it never comes along to the other desktop
+bool belongsToOneDesktop(const QString &id)
+{
+    return id == QLatin1String("org.kde.plasma-welcome") || id == QLatin1String("raye-first-run");
+}
+
 QString desktopFilePath(const QString &id)
 {
     return QStandardPaths::locate(QStandardPaths::ApplicationsLocation, id + QStringLiteral(".desktop"));
@@ -229,7 +236,7 @@ QByteArray DesktopEnvironment::restoreList(const QString &desktop, qint64 when, 
     out += "to=" + desktop.toUtf8() + "\nat=" + QByteArray::number(when) + "\n";
     QStringList written;
     for (const QString &id : ids) {
-        if (!validId(id) || id == settingsId || written.contains(id))
+        if (!validId(id) || belongsToOneDesktop(id) || id == settingsId || written.contains(id))
             continue;
         written << id;
         out += "app=" + id.toUtf8() + "\n";
@@ -319,7 +326,7 @@ void DesktopEnvironment::setOpenApps(const QStringList &ids)
     QStringList kept;
     QStringList names;
     for (const QString &id : ids) {
-        if (!validId(id) || id == settingsId || kept.contains(id))
+        if (!validId(id) || belongsToOneDesktop(id) || id == settingsId || kept.contains(id))
             continue;
         kept << id;
         names << nameOf(id);

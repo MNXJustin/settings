@@ -532,8 +532,12 @@ private Q_SLOTS:
     {
         const QByteArray list = DesktopEnvironment::restoreList(QStringLiteral("plasma"), 1700000000,
                                                                 {QStringLiteral("org.kde.dolphin"), QStringLiteral("org.kde.dolphin"),
-                                                                 QStringLiteral("../x"), QStringLiteral("firefox")});
+                                                                 QStringLiteral("../x"), QStringLiteral("firefox"),
+                                                                 QStringLiteral("org.kde.plasma-welcome"), QStringLiteral("raye-first-run")});
         QCOMPARE(list.count("\napp="), 3);
+        // the welcome of a desktop greets that desktop only
+        QVERIFY(!list.contains("welcome"));
+        QVERIFY(!list.contains("first-run"));
         QVERIFY(list.contains("\nto=plasma\nat=1700000000\n"));
         QFile helper(QStringLiteral(SOURCE_DIR "/data/libexec/desktop-restore"));
         QVERIFY(helper.open(QIODevice::ReadOnly));

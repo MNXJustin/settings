@@ -1,3 +1,11 @@
+raye-settings (2.0.18) resolute; urgency=medium
+
+  * Raye 3.0: the Welcome Center of KDE Plasma and Raye's first-run welcome
+    never come along when the desktop is switched: they greet the desktop
+    they belong to.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 08:30:00 +0000
+
 raye-settings (2.0.17) resolute; urgency=medium
 
   * Raye 3.0: Personalization > Start has an Add new apps to the desktop
