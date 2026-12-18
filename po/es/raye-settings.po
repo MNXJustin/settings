@@ -11509,6 +11509,7 @@ msgstr "Agregar la VPN desde este archivo de configuración"
 msgid "file"
 msgstr "archivo"
 
+
 msgctxt "@label a developer tool"
 msgid "Git"
 msgstr "Git"
@@ -12248,29 +12249,3 @@ msgid ""
 "Not set up. Without them, only someone with sudo rights can reset a "
 "forgotten password."
 msgstr ""
-
-msgctxt "@info"
-msgid "Sign in and unlock with a short number. Your password keeps working, and changes to the system (sudo) still ask for it."
-msgstr "Inicia sesión y desbloquea con un número corto. Tu contraseña sigue funcionando, y los cambios en el sistema (sudo) la siguen pidiendo."
-
-msgctxt "@info"
-msgid "If you forget your PIN or password, answer them on the sign-in or lock screen to set a new one."
-msgstr "Si olvidas tu PIN o tu contraseña, respóndelas en la pantalla de inicio de sesión o de bloqueo para elegir uno nuevo."
-
-msgctxt "@info"
-msgid "Not set up. Without them, only someone with sudo rights can reset a forgotten password."
-msgstr "Sin configurar. Sin ellas, solo alguien con permisos de sudo puede restablecer una contraseña olvidada."
-
-msgctxt "@info"
-msgid "4 to 12 digits. Apps that keep passwords in KDE Wallet (Wi-Fi, browsers) ask for your password once after you sign in with a PIN."
-msgstr "De 4 a 12 dígitos. Las aplicaciones que guardan contraseñas en KDE Wallet (wifi, navegadores) piden tu contraseña una vez después de iniciar sesión con un PIN."
-
-msgctxt "@info"
-msgid "Pick three questions only you can answer. Answers ignore capitals, accents and punctuation. They're kept only as a scrambled check, never as text."
-msgstr "Elige tres preguntas que solo tú puedas responder. Las respuestas no distinguen mayúsculas, acentos ni signos de puntuación. Solo se guardan como una comprobación cifrada, nunca como texto."
-
-msgstr "Elige tres preguntas que solo tú puedas responder. Las respuestas no distinguen mayúsculas, acentos ni signos de puntuación. Solo se guardan como una comprobación cifrada, nunca como texto."
-
-msgctxt "@info"
-msgid "Anyone who knows these answers can set a new password on this PC, so choose answers others can't find out or guess."
-msgstr "Cualquiera que conozca estas respuestas puede poner una contraseña nueva en este PC, así que elige respuestas que otros no puedan averiguar ni adivinar."

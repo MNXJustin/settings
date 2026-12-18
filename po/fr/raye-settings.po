@@ -12082,7 +12082,6 @@ msgstr "Votre code PIN a été supprimé."
 
 #: src/qml/pages/accounts/SignInPage.qml:30
 #, kde-format
-
 msgctxt "@info"
 msgid "Your security questions are saved."
 msgstr "Vos questions de sécurité sont enregistrées."
@@ -12137,14 +12136,12 @@ msgstr "Les deux codes PIN ne correspondent pas."
 
 #: src/qml/pages/accounts/SignInPage.qml:76
 #, kde-format
-
 msgctxt "@info"
 msgid "Choose three different questions."
 msgstr "Choisissez trois questions différentes."
 
 #: src/qml/pages/accounts/SignInPage.qml:77
 #, kde-format
-
 msgctxt "@info"
 msgid "Answer all three questions."
 msgstr "Répondez aux trois questions."
@@ -12177,11 +12174,6 @@ msgstr "Connectez-vous et déverrouillez avec un court nombre. Votre mot de pass
 
 #: src/qml/pages/accounts/SignInPage.qml:148
 #, kde-format
-
-msgctxt "@info"
-msgid "Sign in and unlock with a short number. Your password keeps working, and changes to the system (sudo) still ask for it."
-msgstr "Connectez-vous et déverrouillez avec un court numéro. Votre mot de passe fonctionne toujours, et les changements au système (sudo) le demandent toujours."
-
 msgctxt "@title"
 msgid "Security questions"
 msgstr "Questions de sécurité"
@@ -12226,19 +12218,6 @@ msgstr "De 4 à 12 chiffres. Les applications qui conservent des mots de passe d
 #: src/qml/pages/accounts/SignInPage.qml:367
 #: src/qml/pages/accounts/SignInPage.qml:404
 #, kde-format
-
-msgctxt "@info"
-msgid "If you forget your PIN or password, answer them on the sign-in or lock screen to set a new one."
-msgstr "Si vous oubliez votre NIP ou votre mot de passe, répondez-y sur l'écran de connexion ou de verrouillage pour en choisir un nouveau."
-
-msgctxt "@info"
-msgid "Not set up. Without them, only someone with sudo rights can reset a forgotten password."
-msgstr "Pas configurées. Sans elles, seule une personne avec les droits sudo peut réinitialiser un mot de passe oublié."
-
-msgctxt "@info"
-msgid "4 to 12 digits. Apps that keep passwords in KDE Wallet (Wi-Fi, browsers) ask for your password once after you sign in with a PIN."
-msgstr "De 4 à 12 chiffres. Les applications qui gardent des mots de passe dans KDE Wallet (Wi-Fi, navigateurs) demandent votre mot de passe une fois après une connexion avec un NIP."
-
 msgctxt "@label"
 msgid "Your password"
 msgstr "Votre mot de passe"
@@ -12304,13 +12283,3 @@ msgid ""
 "Not set up. Without them, only someone with sudo rights can reset a "
 "forgotten password."
 msgstr "Non configurées. Sans elles, seule une personne disposant des droits sudo peut réinitialiser un mot de passe oublié."
-
-msgctxt "@info"
-msgid "Pick three questions only you can answer. Answers ignore capitals, accents and punctuation. They're kept only as a scrambled check, never as text."
-msgstr "Choisissez trois questions auxquelles vous seul pouvez répondre. Les réponses ne tiennent pas compte des majuscules, des accents ni de la ponctuation. Elles ne sont gardées que sous forme brouillée, jamais en clair."
-
-msgstr "Choisissez trois questions auxquelles vous seul pouvez répondre. Les réponses ne tiennent pas compte des majuscules, des accents ni de la ponctuation. Elles ne sont gardées que sous forme brouillée, jamais en clair."
-
-msgctxt "@info"
-msgid "Anyone who knows these answers can set a new password on this PC, so choose answers others can't find out or guess."
-msgstr "Quiconque connaît ces réponses peut choisir un nouveau mot de passe sur ce PC : choisissez des réponses que d'autres ne peuvent ni trouver ni deviner."

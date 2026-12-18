@@ -11509,6 +11509,7 @@ msgstr "VPN aus dieser Konfigurationsdatei hinzufügen"
 msgid "file"
 msgstr "Datei"
 
+
 msgctxt "@label a developer tool"
 msgid "Git"
 msgstr "Git"
@@ -12248,29 +12249,3 @@ msgid ""
 "Not set up. Without them, only someone with sudo rights can reset a "
 "forgotten password."
 msgstr ""
-
-msgctxt "@info"
-msgid "Sign in and unlock with a short number. Your password keeps working, and changes to the system (sudo) still ask for it."
-msgstr "Melden Sie sich mit einer kurzen Zahl an und entsperren Sie damit. Ihr Passwort funktioniert weiter, und Änderungen am System (sudo) fragen weiterhin danach."
-
-msgctxt "@info"
-msgid "If you forget your PIN or password, answer them on the sign-in or lock screen to set a new one."
-msgstr "Wenn Sie Ihre PIN oder Ihr Passwort vergessen, beantworten Sie sie auf dem Anmelde- oder Sperrbildschirm, um ein neues festzulegen."
-
-msgctxt "@info"
-msgid "Not set up. Without them, only someone with sudo rights can reset a forgotten password."
-msgstr "Nicht eingerichtet. Ohne sie kann nur jemand mit sudo-Rechten ein vergessenes Passwort zurücksetzen."
-
-msgctxt "@info"
-msgid "4 to 12 digits. Apps that keep passwords in KDE Wallet (Wi-Fi, browsers) ask for your password once after you sign in with a PIN."
-msgstr "4 bis 12 Ziffern. Apps, die Passwörter in KDE Wallet speichern (WLAN, Browser), fragen nach einer Anmeldung mit PIN einmal nach Ihrem Passwort."
-
-msgctxt "@info"
-msgid "Pick three questions only you can answer. Answers ignore capitals, accents and punctuation. They're kept only as a scrambled check, never as text."
-msgstr "Wählen Sie drei Fragen, die nur Sie beantworten können. Groß- und Kleinschreibung, Akzente und Satzzeichen spielen keine Rolle. Die Antworten werden nur als verschlüsselte Prüfung gespeichert, nie als Text."
-
-msgstr "Wählen Sie drei Fragen, die nur Sie beantworten können. Groß- und Kleinschreibung, Akzente und Satzzeichen spielen keine Rolle. Die Antworten werden nur als verschlüsselte Prüfung gespeichert, nie als Text."
-
-msgctxt "@info"
-msgid "Anyone who knows these answers can set a new password on this PC, so choose answers others can't find out or guess."
-msgstr "Wer diese Antworten kennt, kann auf diesem PC ein neues Passwort festlegen. Wählen Sie also Antworten, die andere weder herausfinden noch erraten können."

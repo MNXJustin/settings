@@ -12103,112 +12103,96 @@ msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:28
 #, kde-format
-
 msgctxt "@info"
 msgid "Your PIN is ready. Use it on the sign-in and lock screens."
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:29
 #, kde-format
-
 msgctxt "@info"
 msgid "Your PIN has been removed."
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:30
 #, kde-format
-
 msgctxt "@info"
 msgid "Your security questions are saved."
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:56
 #, kde-format
-
 msgctxt "@label %1 is 1, 2 or 3"
 msgid "Question %1"
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:63
 #, kde-format
-
 msgctxt "@label"
 msgid "Your answer"
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:64
 #, kde-format
-
 msgctxt "@label %1 is 1, 2 or 3"
 msgid "Answer %1"
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:71
 #, kde-format
-
 msgctxt "@info"
 msgid "That password isn't right."
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:72
 #, kde-format
-
 msgctxt "@info"
 msgid "A PIN has 4 to 12 digits."
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:73
 #, kde-format
-
 msgctxt "@info"
 msgid "A PIN has digits only."
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:74
 #, kde-format
-
 msgctxt "@info"
 msgid "That PIN is too easy to guess. Avoid repeated or consecutive digits."
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:75
 #, kde-format
-
 msgctxt "@info"
 msgid "The two PINs don't match."
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:76
 #, kde-format
-
 msgctxt "@info"
 msgid "Choose three different questions."
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:77
 #, kde-format
-
 msgctxt "@info"
 msgid "Answer all three questions."
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:78
 #, kde-format
-
 msgctxt "@info"
 msgid "Raye's sign-in service didn't answer. Try again in a moment."
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:123
 #, kde-format
-
 msgctxt "@title"
 msgid "PIN"
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:125
 #, kde-format
-
 msgctxt "@info"
 msgid "You can sign in and unlock with your PIN or your password."
 msgstr ""
@@ -12223,11 +12207,6 @@ msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:148
 #, kde-format
-
-msgctxt "@info"
-msgid "Sign in and unlock with a short number. Your password keeps working, and changes to the system (sudo) still ask for it."
-msgstr ""
-
 msgctxt "@title"
 msgid "Security questions"
 msgstr ""
@@ -12250,22 +12229,12 @@ msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:304
 #, kde-format
-
-msgctxt "@info"
-msgid "If you forget your PIN or password, answer them on the sign-in or lock screen to set a new one."
-msgstr ""
-
-msgctxt "@info"
-msgid "Not set up. Without them, only someone with sudo rights can reset a forgotten password."
-msgstr ""
-
 msgctxt "@title:window"
 msgid "Change your PIN"
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:304
 #, kde-format
-
 msgctxt "@title:window"
 msgid "Set up a PIN"
 msgstr ""
@@ -12282,39 +12251,30 @@ msgstr ""
 #: src/qml/pages/accounts/SignInPage.qml:367
 #: src/qml/pages/accounts/SignInPage.qml:404
 #, kde-format
-
-msgctxt "@info"
-msgid "4 to 12 digits. Apps that keep passwords in KDE Wallet (Wi-Fi, browsers) ask for your password once after you sign in with a PIN."
-msgstr ""
-
 msgctxt "@label"
 msgid "Your password"
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:336
 #, kde-format
-
 msgctxt "@label"
 msgid "New PIN"
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:343
 #, kde-format
-
 msgctxt "@label"
 msgid "Confirm the PIN"
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:349
 #, kde-format
-
 msgctxt "@title:window"
 msgid "Remove your PIN"
 msgstr ""
 
 #: src/qml/pages/accounts/SignInPage.qml:373
 #, kde-format
-
 msgctxt "@title:window"
 msgid "Security questions"
 msgstr ""
@@ -12355,11 +12315,4 @@ msgctxt "@info"
 msgid ""
 "Not set up. Without them, only someone with sudo rights can reset a "
 "forgotten password."
-
-msgctxt "@info"
-msgid "Pick three questions only you can answer. Answers ignore capitals, accents and punctuation. They're kept only as a scrambled check, never as text."
-msgstr ""
-
-msgctxt "@info"
-msgid "Anyone who knows these answers can set a new password on this PC, so choose answers others can't find out or guess."
 msgstr ""
