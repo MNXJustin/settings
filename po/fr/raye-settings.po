@@ -12192,7 +12192,7 @@ msgctxt "@info"
 msgid ""
 "Not set up. Without them, a forgotten password can only be reset by an "
 "administrator."
-msgstr "Non configurées. Sans elles, un mot de passe oublié ne peut être réinitialisé que par un administrateur."
+msgstr "Non configurées. Sans elles, seule une personne avec les droits sudo peut réinitialiser un mot de passe oublié."
 
 #: src/qml/pages/accounts/SignInPage.qml:304
 #, kde-format
