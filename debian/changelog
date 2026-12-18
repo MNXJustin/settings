@@ -1,3 +1,11 @@
+raye-settings (2.0.8) resolute; urgency=medium
+
+  * Raye 3.0: the Pause updates card no longer says security fixes still
+    install: since Raye Update 1.0.14 a pause stops every download and
+    install until it ends.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 01:20:00 +0000
+
 raye-settings (2.0.7) resolute; urgency=medium
 
   * Raye 2.5: Settings follows the Windows 10 or Windows 11 look: square
