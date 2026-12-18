@@ -48,4 +48,7 @@ def test_packaging_ships_and_removes_the_profile():
     assert "${KDE_INSTALL_LIBDIR}/security" in cmake
     assert "raye-pin" in (root / "debian" / "raye-settings.prerm").read_text()
     control = (root / "debian" / "control").read_text()
-    assert "libargon2-1" in control.split("Depends: libnotify-bin", 1)[1].split("\n")[0]
+    depends = control.split("Depends: libnotify-bin", 1)[1].split("\n")[0]
+    assert "libargon2-1" in depends and "libpam0g" in depends
+    # the module is left out of dh_shlibdeps (no shlibs info for libpam in the chroot)
+    assert "dh_shlibdeps -Xpam_raye_pin.so" in (root / "debian" / "rules").read_text()
