@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // System › Sound › Volume mixer: the volume of the whole system, then
 // one row per app playing sound, with its own volume, mute and the
-// output it plays on.
+// output it plays on. In the Windows 10 look the same controls stand as
+// columns of vertical sliders, the device first, then one per app.
 import QtQuick
 import QtQuick.Layouts
 import org.raye.settings
@@ -28,9 +29,51 @@ PageScaffold {
         return list
     }
 
-    SectionHeader { text: i18nc("@title:group", "System"); first: true }
+    // --- the Windows 10 look: columns ------------------------------------
+    Flickable {
+        objectName: "mixerColumns"
+        visible: Theme.windows10
+        Layout.fillWidth: true
+        implicitHeight: columns.implicitHeight
+        contentWidth: columns.implicitWidth
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        Row {
+            id: columns
+            spacing: Theme.s5
+            MixerColumn {
+                objectName: "deviceColumn"
+                enabled: output.row >= 0
+                title: output.title !== "" ? output.title : i18n("No output device")
+                iconName: "audio-volume-high"
+                volume: output.volume
+                muted: output.muted
+                onVolumeMoved: (v) => outputs.setVolume(output.row, v)
+                onMuteClicked: outputs.setMuted(output.row, !output.muted)
+            }
+            Rectangle { width: 1; height: columns.height; color: Theme.strokeSurface }
+            Repeater {
+                model: streams
+                delegate: MixerColumn {
+                    required property int index
+                    required property var model
+                    title: model.appName
+                    iconName: model.iconName
+                    iconFallback: "applications-multimedia"
+                    volume: model.volume
+                    muted: model.muted
+                    onVolumeMoved: (v) => streams.setVolume(index, v)
+                    onMuteClicked: streams.setMuted(index, !model.muted)
+                }
+            }
+        }
+    }
+
+    // --- the Windows 11 look: cards ----------------------------------------
+    SectionHeader { visible: !Theme.windows10; text: i18nc("@title:group", "System"); first: true }
 
     Card {
+        visible: !Theme.windows10
         searchId: "system-volume"
         title: output.title !== "" ? output.title : i18n("No output device")
         description: i18n("The volume of everything")
@@ -61,7 +104,7 @@ PageScaffold {
         }
     }
 
-    SectionHeader { text: i18nc("@title:group", "Apps") }
+    SectionHeader { visible: !Theme.windows10; text: i18nc("@title:group", "Apps") }
 
     Repeater {
         model: streams
@@ -70,6 +113,7 @@ PageScaffold {
             required property int index
             required property var model
             Layout.fillWidth: true
+            visible: !Theme.windows10
             title: model.appName
             description: model.playing ? "" : i18nc("@info an app that stopped playing", "Paused")
             iconName: model.iconName

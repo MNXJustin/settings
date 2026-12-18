@@ -164,6 +164,35 @@ private Q_SLOTS:
         QVERIFY(fill->property("radius").toReal() > 0);
     }
 
+    // every row of a page is flat in the Windows 10 look, as those pages were
+    void cardsAreFlatInWindows10()
+    {
+        QQuickItem *root = show("Item { width: 600; height: 200\n"
+                                " Card { objectName: \"card\"; x: 80; y: 20; width: 480; hoverEnabled: false; title: \"Background\" } }");
+        QVERIFY(root);
+        QQuickItem *fill = named(named(root, QStringLiteral("card")), QStringLiteral("cardFill"));
+        QVERIFY(fill);
+        QCOMPARE(color(fill, "color").alpha(), 0);
+        QCOMPARE(fill->property("border").value<QObject *>()->property("width").toReal(), 0.0);
+        m_theme->setProperty("forceLook", QStringLiteral("windows11"));
+        settle();
+        QVERIFY(color(fill, "color").alpha() > 0);
+        QCOMPARE(fill->property("border").value<QObject *>()->property("width").toReal(), 1.0);
+    }
+
+    // the volume mixer of the Windows 10 look: a column with a vertical slider
+    void mixerColumnStandsUp()
+    {
+        QQuickItem *root = show("Item { width: 300; height: 400\n"
+                                " MixerColumn { objectName: \"col\"; title: \"Music\"; volume: 40 } }");
+        QVERIFY(root);
+        QQuickItem *slider = named(root, QStringLiteral("mixerSlider"));
+        QVERIFY(slider);
+        QCOMPARE(slider->property("orientation").toInt(), int(Qt::Vertical));
+        QCOMPARE(slider->property("value").toReal(), 40.0);
+        QVERIFY(slider->height() > slider->width());
+    }
+
     void aboutRayeBox()
     {
         QQuickItem *root = show("Item { width: 900; height: 700\n"
@@ -188,6 +217,10 @@ private Q_SLOTS:
                      qPrintable(text));
         }
         QCOMPARE(box->property("closeText").toString(), QStringLiteral("OK"));
+        // the Raye logo, not an app's icon
+        QQuickItem *logo = named(body, QStringLiteral("aboutRayeLogo"));
+        QVERIFY(logo);
+        QCOMPARE(logo->property("source").toString(), QStringLiteral("raye-eye"));
     }
 };
 

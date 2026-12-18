@@ -21,10 +21,12 @@ ContentDialog {
         Layout.preferredWidth: 440
         spacing: Theme.s5
         Kirigami.Icon {
+            objectName: "aboutRayeLogo"
             Layout.preferredWidth: 56
             Layout.preferredHeight: 56
             Layout.alignment: Qt.AlignTop
-            source: "org.raye.settings"
+            // the Raye logo (the icon keeps its old name, raye-eye)
+            source: "raye-eye"
             fallback: "start-here"
         }
         Text {

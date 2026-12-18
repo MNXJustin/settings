@@ -256,6 +256,28 @@ private Q_SLOTS:
         QVERIFY(names.contains("Look"));
     }
 
+    // Another program (the first-run window, a second Settings) writes the
+    // look: this Settings must show it at once, not the value it had in
+    // memory. Seen on VM 183: an open Settings kept the old look for some
+    // of those changes.
+    void followsAnotherProgram()
+    {
+        if (!m_hasBus)
+            QSKIP("no dbus-daemon to hear KConfig::Notify on");
+        ShellLook look;
+        QCOMPARE(look.look(), QStringLiteral("windows11"));
+        QSignalSpy changed(&look, &ShellLook::changed);
+        {
+            // its own copy of the file, as another program has
+            KConfig other(QStringLiteral("rayeshellrc"), KConfig::SimpleConfig);
+            other.group(QStringLiteral("Appearance")).writeEntry("Look", QStringLiteral("windows10"), KConfig::Notify);
+            QVERIFY(other.sync());
+        }
+        QVERIFY(changed.wait(3000));
+        QCOMPARE(look.look(), QStringLiteral("windows10"));
+        QVERIFY(look.windows10());
+    }
+
     // The alignment is its own choice: with no choice the look decides
     // (centre for Windows 11, left for Windows 10), and a choice holds for
     // either look
