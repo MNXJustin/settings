@@ -78,6 +78,9 @@ public:
 
     // the tests hand the locales and translations in
     void setInstalled(const QStringList &locales, const QStringList &translations, const QStringList &producible = {});
+    // the file names a locale this PC has not generated: gettext then drops
+    // every translation, so it keeps an installed one until the system makes it
+    void repairMissingLocale();
 
     // `locale -a` output -> "fr_FR.UTF-8" for each UTF-8 locale, sorted,
     // no "C" or "POSIX"; "fr_FR.utf8" is written the usual way
@@ -105,6 +108,10 @@ private:
     QStringList choosableLocales() const;
     void write(const QString &group, const QString &key, const QString &value);
     void askSystemToFollow(const QString &language, const QString &formats);
+    // an installed locale for the session while the language's own is not made yet
+    QString fallbackLocale() const;
+    // the system made the locale: now the file can name it
+    void adoptGeneratedLocale(const QString &locale, const QString &formats);
 
     KSharedConfigPtr m_config;
     QStringList m_locales;

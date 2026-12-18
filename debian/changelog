@@ -1,3 +1,13 @@
+raye-settings (2.0.16) resolute; urgency=medium
+
+  * Raye 3.0: choosing a language whose locale this PC has not generated
+    yet (Ukrainian on a PC set up in English) no longer turns every
+    translation off: the session keeps an installed locale until the system
+    has made the new one, and a file that already names a missing locale is
+    put right when Settings starts.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 05:20:00 +0000
+
 raye-settings (2.0.15) resolute; urgency=medium
 
   * Raye 3.0: the Update page shows waiting-for-lock and permission errors
