@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(raye-settings VERSION 1.0 LANGUAGES CXX)
+project(raye-settings VERSION 1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -244,7 +244,11 @@ install(FILES data/pam-configs/raye-session-guard DESTINATION ${CMAKE_INSTALL_PR
 set(RAYE_SIGNIN_DIR ${CMAKE_INSTALL_PREFIX}/libexec/raye-signin)
 install(FILES data/signin/raye_signin.py data/signin/raye_signind.py data/signin/questions.json
         DESTINATION ${RAYE_SIGNIN_DIR})
-install(PROGRAMS data/signin/pin_pam.py DESTINATION ${RAYE_SIGNIN_DIR} RENAME pin-pam)
+# the PAM module itself (C, no interpreter in the sign-in path)
+add_library(pam_raye_pin MODULE src/pam/pam_raye_pin.c)
+set_target_properties(pam_raye_pin PROPERTIES PREFIX "" C_STANDARD 11 C_VISIBILITY_PRESET default)
+target_link_libraries(pam_raye_pin PRIVATE pam)
+install(TARGETS pam_raye_pin DESTINATION ${KDE_INSTALL_LIBDIR}/security)
 install(FILES data/signin/pam-configs/raye-pin DESTINATION ${CMAKE_INSTALL_PREFIX}/share/pam-configs)
 install(FILES data/signin/units/raye-signind.socket data/signin/units/raye-signind@.service
         DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/system)
@@ -330,7 +334,14 @@ if(BUILD_TESTING)
         set_tests_properties(${name} PROPERTIES ENVIRONMENT
             "SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR};BUILD_DIR=${CMAKE_CURRENT_BINARY_DIR};LANGUAGE=en")
     endforeach()
-    # the sign-in service, its PAM helper and the answer rules
+    # the PIN through a real PAM stack and a fake raye-signind
+    add_executable(test-pam-raye-pin tests/pam/tst_pam_raye_pin.c)
+    target_link_libraries(test-pam-raye-pin PRIVATE pam)
+    add_library(pam-raye-pin-probe MODULE tests/pam/probe.c)
+    set_target_properties(pam-raye-pin-probe PROPERTIES PREFIX "" C_VISIBILITY_PRESET default)
+    target_link_libraries(pam-raye-pin-probe PRIVATE pam)
+    add_test(NAME pam-raye-pin COMMAND test-pam-raye-pin $<TARGET_FILE:pam_raye_pin> $<TARGET_FILE:pam-raye-pin-probe>)
+    # the sign-in service, its PAM module's profile and the answer rules
     add_test(NAME signin-service COMMAND python3 -B -m pytest -q -p no:cacheprovider ${CMAKE_CURRENT_SOURCE_DIR}/tests/signin)
     # the interface itself: every QML file of the module must load
     add_test(NAME qml COMMAND raye-settings --check-qml)
