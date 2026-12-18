@@ -265,7 +265,7 @@ PageScaffold {
                     color: page.state_ === "error" ? Theme.critical : Theme.textSecondary
                     text: {
                         switch (page.state_) {
-                        case "paused": return i18nc("@info %1 is a date", "Until %1. Security fixes still install.",
+                        case "paused": return i18nc("@info %1 is a date", "Until %1. Nothing is downloaded or installed until then.",
                                                     new Date(page.status.pausedUntil * 1000).toLocaleDateString(Qt.locale(), Locale.LongFormat))
                         case "armed": return i18nc("@info", "Save your work. The updates install while your PC restarts.")
                         case "restarting": return i18nc("@info", "Updates are installing now. Your PC restarts as soon as they finish. Save your work.")
@@ -518,7 +518,7 @@ PageScaffold {
         title: i18nc("@title", "Pause updates")
         description: page.state_ === "paused"
                      ? i18nc("@info %1 is a date", "Paused until %1", new Date(page.status.pausedUntil * 1000).toLocaleDateString(Qt.locale(), Locale.ShortFormat))
-                     : i18nc("@info", "Nothing is checked or downloaded while paused. Security fixes still install.")
+                     : i18nc("@info", "Nothing is checked, downloaded or installed while paused.")
         enabled: page.status !== null && page.state_ !== "paused"
         model: [i18nc("@item", "Pause for 1 week"), i18nc("@item", "Pause for 2 weeks"), i18nc("@item", "Pause for 3 weeks"),
                 i18nc("@item", "Pause for 4 weeks"), i18nc("@item", "Pause for 5 weeks")]
