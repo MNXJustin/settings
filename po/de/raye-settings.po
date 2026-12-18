@@ -9005,6 +9005,14 @@ msgid "Screenshots"
 msgstr "Screenshots"
 
 msgctxt "@title"
+msgid "Add new apps to the desktop"
+msgstr ""
+
+msgctxt "@info"
+msgid "Apps you install get a shortcut on the desktop, and it goes when the app is removed"
+msgstr ""
+
+msgctxt "@title"
 msgid "Show most used apps"
 msgstr "Meistverwendete Apps anzeigen"
 

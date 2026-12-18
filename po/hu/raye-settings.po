@@ -8991,6 +8991,14 @@ msgid "Screenshots"
 msgstr "Képernyőképek"
 
 msgctxt "@title"
+msgid "Add new apps to the desktop"
+msgstr ""
+
+msgctxt "@info"
+msgid "Apps you install get a shortcut on the desktop, and it goes when the app is removed"
+msgstr ""
+
+msgctxt "@title"
 msgid "Show most used apps"
 msgstr "Leggyakrabban használt alkalmazások megjelenítése"
 

@@ -107,6 +107,15 @@ PageScaffold {
         checked: start.mostUsed
         onCheckedChanged: if (checked !== start.mostUsed) start.mostUsed = checked
     }
+    ToggleCard {
+        Layout.fillWidth: true
+        iconName: "org.raye.settings-start"
+        iconFallback: "start-here"
+        title: i18nc("@title", "Add new apps to the desktop")
+        description: i18nc("@info", "Apps you install get a shortcut on the desktop, and it goes when the app is removed")
+        checked: start.addNewApps
+        onCheckedChanged: if (checked !== start.addNewApps) start.addNewApps = checked
+    }
     NavCard {
         Layout.fillWidth: true
         searchId: "start-folders"
