@@ -1,3 +1,16 @@
+raye-settings (2.0.9) resolute; urgency=medium
+
+  * Raye 3.0: Sign-in options can set up a PIN for the sign-in and lock
+    screens. The password keeps working everywhere and stays the only
+    thing administrator tasks (sudo) accept.
+  * Raye 3.0: security questions. Answering them on the sign-in or lock screen
+    sets a new PIN or password. Answers and PINs are kept only as argon2id
+    checks in root-only files, with growing waits after wrong tries.
+  * Game Mode's scheduler is off unless it is turned on, matching raye-base
+    1.0.39.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 03:36:21 +0000
+
 raye-settings (2.0.8) resolute; urgency=medium
 
   * Raye 3.0: the Pause updates card no longer says security fixes still
