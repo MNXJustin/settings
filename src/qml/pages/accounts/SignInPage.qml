@@ -23,6 +23,62 @@ PageScaffold {
 
     AccountUsers { id: users }
 
+    SignInMethods {
+        id: methods
+        onDone: (op) => page.notice = op === "set-pin" ? i18nc("@info", "Your PIN is ready. Use it on the sign-in and lock screens.")
+                                    : op === "clear-pin" ? i18nc("@info", "Your PIN has been removed.")
+                                    : i18nc("@info", "Your security questions are saved.")
+        onErrorChanged: if (error !== "" && !busy) page.methodError = page.describe(error)
+    }
+    property string methodError: ""
+
+    function questionsReady() {
+        const ids = [row1.questionId, row2.questionId, row3.questionId]
+        return new Set(ids).size === 3 && [row1, row2, row3].every(r => r.answer.trim() !== "")
+    }
+
+    // one question of the three: which one, and its answer (plain text)
+    component QuestionRow: ColumnLayout {
+        property int number
+        property int firstIndex
+        readonly property string questionId: choice.currentValue ?? ""
+        readonly property string answer: answerField.text
+        function clear() { answerField.clear() }
+        Layout.fillWidth: true
+        ComboBox {
+            id: choice
+            objectName: "question" + parent.number
+            Layout.fillWidth: true
+            textRole: "text"
+            valueRole: "id"
+            model: methods.catalog
+            currentIndex: parent.firstIndex
+            Accessible.name: i18nc("@label %1 is 1, 2 or 3", "Question %1", parent.number)
+        }
+        TextField {
+            id: answerField
+            objectName: "answer" + parent.number
+            Layout.fillWidth: true
+            maximumLength: 100
+            placeholderText: i18nc("@label", "Your answer")
+            Accessible.name: i18nc("@label %1 is 1, 2 or 3", "Answer %1", parent.number)
+        }
+    }
+
+    // the service's error codes, in words
+    function describe(code) {
+        switch (code) {
+        case "password": return i18nc("@info", "That password isn't right.")
+        case "length": return i18nc("@info", "A PIN has 4 to 12 digits.")
+        case "digits": return i18nc("@info", "A PIN has digits only.")
+        case "simple": return i18nc("@info", "That PIN is too easy to guess. Avoid repeated or consecutive digits.")
+        case "mismatch": return i18nc("@info", "The two PINs don't match.")
+        case "questions": return i18nc("@info", "Choose three different questions.")
+        case "answers": return i18nc("@info", "Answer all three questions.")
+        default: return i18nc("@info", "Raye's sign-in service didn't answer. Try again in a moment.")
+        }
+    }
+
     property string notice: ""
 
     function fingerList() {
@@ -57,6 +113,45 @@ PageScaffold {
         buttonText: i18nc("@action:button", "Change")
         enabled: !signIn.passwordBusy
         onButtonClicked: passwordDialog.open()
+    }
+
+    Card {
+        searchId: "pin"
+        visible: methods.available
+        iconName: "org.raye.settings-sign-in"
+        iconFallback: "preferences-desktop-user-password"
+        title: i18nc("@title", "PIN")
+        description: methods.hasPin
+                     ? i18nc("@info", "You can sign in and unlock with your PIN or your password.")
+                     : i18nc("@info", "Sign in and unlock with a short number. Your password keeps working, and it's still needed for administrator tasks.")
+        Row {
+            spacing: Theme.s2
+            Button {
+                text: methods.hasPin ? i18nc("@action:button", "Change") : i18nc("@action:button", "Set up")
+                enabled: !methods.busy
+                onClicked: pinDialog.open()
+            }
+            Button {
+                visible: methods.hasPin
+                text: i18nc("@action:button", "Remove")
+                enabled: !methods.busy
+                onClicked: removePinDialog.open()
+            }
+        }
+    }
+
+    ButtonCard {
+        searchId: "security-questions"
+        visible: methods.available
+        iconName: "org.raye.settings-sign-in"
+        iconFallback: "help-about"
+        title: i18nc("@title", "Security questions")
+        description: methods.questions.length === 3
+                     ? i18nc("@info", "If you forget your PIN or password, answer them on the sign-in or lock screen to set a new one.")
+                     : i18nc("@info", "Not set up. Without them, a forgotten password can only be reset by an administrator.")
+        buttonText: methods.questions.length === 3 ? i18nc("@action:button", "Change") : i18nc("@action:button", "Set up")
+        enabled: !methods.busy
+        onButtonClicked: questionsDialog.open()
     }
 
     Card {
@@ -201,6 +296,111 @@ PageScaffold {
             Layout.fillWidth: true
             visible: fingerprint.enrolling && fingerprint.stagesNeeded > 0
             value: fingerprint.stagesNeeded > 0 ? fingerprint.stagesDone / fingerprint.stagesNeeded : 0
+        }
+    }
+
+    ContentDialog {
+        id: pinDialog
+        title: methods.hasPin ? i18nc("@title:window", "Change your PIN") : i18nc("@title:window", "Set up a PIN")
+        primaryText: i18nc("@action:button", "OK")
+        primaryEnabled: !methods.busy && pinPassword.text !== "" && SignInMethods.pinProblem(pinField.text, pinConfirm.text) === ""
+        onOpened: page.methodError = ""
+        onAccepted: methods.setPin(pinPassword.text, pinField.text)
+        onClosed: { pinPassword.clear(); pinField.clear(); pinConfirm.clear() }
+        Text {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            text: i18nc("@info", "4 to 12 digits. Apps that keep passwords in KDE Wallet (Wi-Fi, browsers) ask for your password once after you sign in with a PIN.")
+            font: Theme.body
+            color: Theme.textSecondary
+        }
+        Text {
+            Layout.fillWidth: true
+            visible: page.methodError !== "" || (pinField.text !== "" && SignInMethods.pinProblem(pinField.text, pinConfirm.text) !== "" && pinConfirm.text !== "")
+            wrapMode: Text.Wrap
+            text: page.methodError !== "" ? page.methodError : page.describe(SignInMethods.pinProblem(pinField.text, pinConfirm.text))
+            font: Theme.bodyStrong
+            color: Theme.critical
+        }
+        PasswordField {
+            id: pinPassword
+            objectName: "pinPassword"
+            Layout.fillWidth: true
+            placeholderText: i18nc("@label", "Your password")
+        }
+        PasswordField {
+            id: pinField
+            objectName: "newPin"
+            Layout.fillWidth: true
+            inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhSensitiveData | Qt.ImhHiddenText | Qt.ImhNoPredictiveText
+            placeholderText: i18nc("@label", "New PIN")
+        }
+        PasswordField {
+            id: pinConfirm
+            objectName: "confirmPin"
+            Layout.fillWidth: true
+            inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhSensitiveData | Qt.ImhHiddenText | Qt.ImhNoPredictiveText
+            placeholderText: i18nc("@label", "Confirm the PIN")
+        }
+    }
+
+    ContentDialog {
+        id: removePinDialog
+        title: i18nc("@title:window", "Remove your PIN")
+        primaryText: i18nc("@action:button", "Remove")
+        primaryEnabled: !methods.busy && removePassword.text !== ""
+        onOpened: page.methodError = ""
+        onAccepted: methods.removePin(removePassword.text)
+        onClosed: removePassword.clear()
+        Text {
+            Layout.fillWidth: true
+            visible: page.methodError !== ""
+            wrapMode: Text.Wrap
+            text: page.methodError
+            font: Theme.bodyStrong
+            color: Theme.critical
+        }
+        PasswordField {
+            id: removePassword
+            objectName: "removePinPassword"
+            Layout.fillWidth: true
+            placeholderText: i18nc("@label", "Your password")
+        }
+    }
+
+    ContentDialog {
+        id: questionsDialog
+        title: i18nc("@title:window", "Security questions")
+        primaryText: i18nc("@action:button", "Save")
+        primaryEnabled: !methods.busy && questionsPassword.text !== "" && page.questionsReady()
+        onOpened: page.methodError = ""
+        onAccepted: methods.setQuestions(questionsPassword.text,
+                                         [row1.questionId, row2.questionId, row3.questionId],
+                                         [row1.answer, row2.answer, row3.answer])
+        onClosed: { questionsPassword.clear(); row1.clear(); row2.clear(); row3.clear() }
+        Text {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            text: i18nc("@info", "Pick three questions only you can answer. Answers ignore capitals, accents and punctuation. They're kept only as a scrambled check, never as text.")
+            font: Theme.body
+            color: Theme.textSecondary
+        }
+        Text {
+            Layout.fillWidth: true
+            visible: page.methodError !== ""
+            wrapMode: Text.Wrap
+            text: page.methodError
+            font: Theme.bodyStrong
+            color: Theme.critical
+        }
+        QuestionRow { id: row1; number: 1; firstIndex: 0 }
+        QuestionRow { id: row2; number: 2; firstIndex: 1 }
+        QuestionRow { id: row3; number: 3; firstIndex: 2 }
+        PasswordField {
+            id: questionsPassword
+            objectName: "questionsPassword"
+            Layout.fillWidth: true
+            placeholderText: i18nc("@label", "Your password")
         }
     }
 }

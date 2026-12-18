@@ -12249,3 +12249,23 @@ msgid ""
 "Not set up. Without them, only someone with sudo rights can reset a "
 "forgotten password."
 msgstr ""
+
+msgctxt "@info"
+msgid "Sign in and unlock with a short number. Your password keeps working, and it's still needed for administrator tasks."
+msgstr "Inicia sesión y desbloquea con un número corto. Tu contraseña sigue funcionando y se sigue necesitando para las tareas de administrador."
+
+msgctxt "@info"
+msgid "If you forget your PIN or password, answer them on the sign-in or lock screen to set a new one."
+msgstr "Si olvidas tu PIN o tu contraseña, respóndelas en la pantalla de inicio de sesión o de bloqueo para elegir uno nuevo."
+
+msgctxt "@info"
+msgid "Not set up. Without them, a forgotten password can only be reset by an administrator."
+msgstr "Sin configurar. Sin ellas, solo un administrador puede restablecer una contraseña olvidada."
+
+msgctxt "@info"
+msgid "4 to 12 digits. Apps that keep passwords in KDE Wallet (Wi-Fi, browsers) ask for your password once after you sign in with a PIN."
+msgstr "De 4 a 12 dígitos. Las aplicaciones que guardan contraseñas en KDE Wallet (wifi, navegadores) piden tu contraseña una vez después de iniciar sesión con un PIN."
+
+msgctxt "@info"
+msgid "Pick three questions only you can answer. Answers ignore capitals, accents and punctuation. They're kept only as a scrambled check, never as text."
+msgstr "Elige tres preguntas que solo tú puedas responder. Las respuestas no distinguen mayúsculas, acentos ni signos de puntuación. Solo se guardan como una comprobación cifrada, nunca como texto."
