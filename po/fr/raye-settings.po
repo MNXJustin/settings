@@ -12170,7 +12170,7 @@ msgctxt "@info"
 msgid ""
 "Sign in and unlock with a short number. Your password keeps working, and "
 "it's still needed for administrator tasks."
-msgstr "Connectez-vous et déverrouillez avec un court nombre. Votre mot de passe continue de fonctionner, et il reste nécessaire pour les tâches d’administration."
+msgstr "Connectez-vous et déverrouillez avec un court numéro. Votre mot de passe fonctionne toujours, et les changements au système (sudo) le demandent toujours."
 
 #: src/qml/pages/accounts/SignInPage.qml:148
 #, kde-format
