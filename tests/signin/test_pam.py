@@ -64,3 +64,30 @@ def test_the_socket_is_per_connection_and_the_service_is_locked_down():
         assert want in service
     # recovery runs chpasswd, which writes /etc/shadow
     assert "ProtectSystem=full" not in service and "ProtectSystem=strict" not in service
+
+
+def test_the_service_starts_isolated_from_its_installed_folder(tmp_path):
+    import shutil
+    import subprocess
+    for f in ("raye_signin.py", "raye_signind.py"):
+        shutil.copy(DATA / f, tmp_path / f)
+    r = subprocess.run(["python3", "-I", str(tmp_path / "raye_signind.py"), "--check"], cwd="/", capture_output=True)
+    assert r.returncode == 0, r.stderr
+
+
+def test_the_pam_helper_runs_as_a_program():
+    import subprocess
+    first = (DATA / "pin_pam.py").read_text().splitlines()[0]
+    assert first == "#!/usr/bin/python3 -IS"  # one argument: the kernel does not split it
+    r = subprocess.run([str(DATA / "pin_pam.py")], input=b"482916", capture_output=True,
+                       env={"PAM_TYPE": "auth", "PAM_SERVICE": "sudo", "PAM_USER": "ana"})
+    assert r.returncode == 1
+
+
+def test_packaging_ships_and_removes_the_profile():
+    root = DATA.parents[1]
+    cmake = (root / "CMakeLists.txt").read_text()
+    assert "pam-configs/raye-pin" in cmake and "RENAME pin-pam" in cmake and "raye-signind.socket" in cmake
+    assert "raye-pin" in (root / "debian" / "raye-settings.prerm").read_text()
+    control = (root / "debian" / "control").read_text()
+    assert "libargon2-1" in control.split("Depends: libnotify-bin", 1)[1].split("\n")[0]

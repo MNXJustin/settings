@@ -214,6 +214,17 @@ install(FILES data/sddm/00-raye-autologin-defaults.conf DESTINATION ${CMAKE_INST
 # Wayland cannot start (pam-auth-update, from the package scripts).
 install(FILES data/pam-configs/raye-session-guard DESTINATION ${CMAKE_INSTALL_PREFIX}/share/pam-configs)
 
+# Sign in with a PIN, and a new PIN or password from the security
+# questions: raye-signind (root, one process per request) and the PAM
+# profile that asks it first on the sign-in and lock screens only.
+set(RAYE_SIGNIN_DIR ${CMAKE_INSTALL_PREFIX}/libexec/raye-signin)
+install(FILES data/signin/raye_signin.py data/signin/raye_signind.py data/signin/questions.json
+        DESTINATION ${RAYE_SIGNIN_DIR})
+install(PROGRAMS data/signin/pin_pam.py DESTINATION ${RAYE_SIGNIN_DIR} RENAME pin-pam)
+install(FILES data/signin/pam-configs/raye-pin DESTINATION ${CMAKE_INSTALL_PREFIX}/share/pam-configs)
+install(FILES data/signin/units/raye-signind.socket data/signin/units/raye-signind@.service
+        DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/system)
+
 # Removed at boot: a desktop switch's one automatic sign-in (desktop-session).
 file(GLOB RAYE_TMPFILES CONFIGURE_DEPENDS data/tmpfiles/*.conf)
 if(RAYE_TMPFILES)
@@ -293,6 +304,8 @@ if(BUILD_TESTING)
         set_tests_properties(${name} PROPERTIES ENVIRONMENT
             "SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR};BUILD_DIR=${CMAKE_CURRENT_BINARY_DIR};LANGUAGE=en")
     endforeach()
+    # the sign-in service, its PAM helper and the answer rules
+    add_test(NAME signin COMMAND python3 -B -m pytest -q -p no:cacheprovider ${CMAKE_CURRENT_SOURCE_DIR}/tests/signin)
     # the interface itself: every QML file of the module must load
     add_test(NAME qml COMMAND raye-settings --check-qml)
     set_tests_properties(qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;LANGUAGE=en")

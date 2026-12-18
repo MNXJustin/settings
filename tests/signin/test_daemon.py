@@ -128,3 +128,23 @@ def test_unknown_ops_users_and_garbage_are_refused(w):
     assert w.ask(0, op="verify-pin", user="nobody", pin="482916")["ok"] is False
     assert w.ask(0, op="verify-pin", user="../etc", pin="482916")["ok"] is False
     assert w.svc.handle_bytes(0, b"\xff not json")["ok"] is False
+
+
+def test_a_numeric_password_typed_at_sign_in_never_counts_against_the_pin(w):
+    setup_ana(w)
+    w.passwords["ana"] = "20481024"
+    for _ in range(8):
+        assert w.ask(0, op="verify-pin", user="ana", pin="20481024")["ok"] is False
+    assert w.ask(0, op="verify-pin", user="ana", pin="482916")["ok"] is True
+
+
+def test_the_question_ids_match_the_shared_catalog():
+    import json
+    catalog = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))["questions"]
+    assert tuple(q["id"] for q in catalog) == d.QUESTIONS
+    assert all(q["en"].endswith("?") and q["fr"].endswith("?") for q in catalog)
+
+
+def test_a_device_made_verifier_from_the_server_format_is_accepted():
+    v = "$argon2id$v=19$m=65536,t=3,p=1$" + "c2FsdHNhbHRzYWx0c2FsdA" + "$" + "A" * 43
+    assert core.acceptable_hash(v)

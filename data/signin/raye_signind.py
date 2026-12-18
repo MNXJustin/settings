@@ -16,7 +16,9 @@ import os
 import re
 import sys
 
-import raye_signin as core
+# python3 -I leaves the script's own (root-owned) folder out of sys.path
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import raye_signin as core  # noqa: E402
 
 QUESTIONS = ("pet", "city", "teacher", "street", "friend", "food", "car", "school")
 NAME = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
@@ -116,7 +118,10 @@ class Service:
         if core.verify_secret(stored.strip(), pin):
             lim.succeeded("pin")
             return {"ok": True}
-        lim.failed("pin")
+        # Digits that are the person's password: PAM signs them in with it
+        # right after this "no", so it is not a wrong PIN.
+        if not self.check_password(user, pin):
+            lim.failed("pin")
         return NO
 
     def op_status(self, uid, user, req):
@@ -261,4 +266,7 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--check"]:
+        core.normalize_answer("ok")
+        sys.exit(0)
     sys.exit(main())

@@ -1,3 +1,4 @@
+#!/usr/bin/python3 -IS
 """pam_exec helper for the Raye PIN (pam-configs/raye-pin). Exit 0 only
 when raye-signind says the PIN is right; every other case exits 1, and PAM
 goes on to check the same text as the password."""

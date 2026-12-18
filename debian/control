@@ -2,7 +2,7 @@ Source: raye-settings
 Section: kde
 Priority: optional
 Maintainer: techoraye <190692880+techoraye@users.noreply.github.com>
-Build-Depends: debhelper-compat (= 13), cmake, extra-cmake-modules, pkgconf,
+Build-Depends: debhelper-compat (= 13), cmake, python3-pytest, libargon2-1, extra-cmake-modules, pkgconf,
                qt6-base-dev, qt6-declarative-dev, qt6-multimedia-dev,
                libkf6coreaddons-dev, libkf6i18n-dev, libkf6kcmutils-dev,
                libkirigami-dev, libkf6config-dev, libkf6dbusaddons-dev,
@@ -21,7 +21,7 @@ Vcs-Git: https://github.com/Raye-Linux/settings.git
 
 Package: raye-settings
 Architecture: any
-Depends: libnotify-bin, qml6-module-org-kde-kirigami, qml6-module-qtquick-layouts,
+Depends: libnotify-bin, python3, libargon2-1, qml6-module-org-kde-kirigami, qml6-module-qtquick-layouts,
          qml6-module-qtquick-controls, qml6-module-qtmultimedia,
          qml6-module-org-kde-kcmutils, qml6-module-org-kde-layershell,
          systemsettings, kde-cli-tools, libkf6kcmutils-bin, raye-update,
