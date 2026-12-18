@@ -12308,3 +12308,9 @@ msgstr "Non configurées. Sans elles, seule une personne disposant des droits su
 msgctxt "@info"
 msgid "Pick three questions only you can answer. Answers ignore capitals, accents and punctuation. They're kept only as a scrambled check, never as text."
 msgstr "Choisissez trois questions auxquelles vous seul pouvez répondre. Les réponses ne tiennent pas compte des majuscules, des accents ni de la ponctuation. Elles ne sont gardées que sous forme brouillée, jamais en clair."
+
+msgstr "Choisissez trois questions auxquelles vous seul pouvez répondre. Les réponses ne tiennent pas compte des majuscules, des accents ni de la ponctuation. Elles ne sont gardées que sous forme brouillée, jamais en clair."
+
+msgctxt "@info"
+msgid "Anyone who knows these answers can set a new password on this PC, so choose answers others can't find out or guess."
+msgstr "Quiconque connaît ces réponses peut choisir un nouveau mot de passe sur ce PC : choisissez des réponses que d'autres ne peuvent ni trouver ni deviner."

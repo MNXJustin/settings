@@ -11509,7 +11509,6 @@ msgstr "VPN aus dieser Konfigurationsdatei hinzufügen"
 msgid "file"
 msgstr "Datei"
 
-
 msgctxt "@label a developer tool"
 msgid "Git"
 msgstr "Git"
@@ -12269,3 +12268,9 @@ msgstr "4 bis 12 Ziffern. Apps, die Passwörter in KDE Wallet speichern (WLAN, B
 msgctxt "@info"
 msgid "Pick three questions only you can answer. Answers ignore capitals, accents and punctuation. They're kept only as a scrambled check, never as text."
 msgstr "Wählen Sie drei Fragen, die nur Sie beantworten können. Groß- und Kleinschreibung, Akzente und Satzzeichen spielen keine Rolle. Die Antworten werden nur als verschlüsselte Prüfung gespeichert, nie als Text."
+
+msgstr "Wählen Sie drei Fragen, die nur Sie beantworten können. Groß- und Kleinschreibung, Akzente und Satzzeichen spielen keine Rolle. Die Antworten werden nur als verschlüsselte Prüfung gespeichert, nie als Text."
+
+msgctxt "@info"
+msgid "Anyone who knows these answers can set a new password on this PC, so choose answers others can't find out or guess."
+msgstr "Wer diese Antworten kennt, kann auf diesem PC ein neues Passwort festlegen. Wählen Sie also Antworten, die andere weder herausfinden noch erraten können."

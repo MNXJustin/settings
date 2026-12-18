@@ -382,6 +382,7 @@ PageScaffold {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             text: i18nc("@info", "Pick three questions only you can answer. Answers ignore capitals, accents and punctuation. They're kept only as a scrambled check, never as text.")
+                  + "\n\n" + i18nc("@info", "Anyone who knows these answers can set a new password on this PC, so choose answers others can't find out or guess.")
             font: Theme.body
             color: Theme.textSecondary
         }

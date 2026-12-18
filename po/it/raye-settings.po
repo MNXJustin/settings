@@ -11509,7 +11509,6 @@ msgstr "Aggiungi la VPN da questo file di configurazione"
 msgid "file"
 msgstr "file"
 
-
 msgctxt "@label a developer tool"
 msgid "Git"
 msgstr "Git"
@@ -12269,3 +12268,9 @@ msgstr "Da 4 a 12 cifre. Le app che conservano password in KDE Wallet (Wi-Fi, br
 msgctxt "@info"
 msgid "Pick three questions only you can answer. Answers ignore capitals, accents and punctuation. They're kept only as a scrambled check, never as text."
 msgstr "Scegli tre domande a cui solo tu sai rispondere. Le risposte ignorano maiuscole, accenti e punteggiatura. Vengono conservate solo come verifica cifrata, mai come testo."
+
+msgstr "Scegli tre domande a cui solo tu sai rispondere. Le risposte ignorano maiuscole, accenti e punteggiatura. Vengono conservate solo come verifica cifrata, mai come testo."
+
+msgctxt "@info"
+msgid "Anyone who knows these answers can set a new password on this PC, so choose answers others can't find out or guess."
+msgstr "Chiunque conosca queste risposte può impostare una nuova password su questo PC, quindi scegli risposte che altri non possano scoprire né indovinare."
