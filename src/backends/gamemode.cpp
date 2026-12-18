@@ -74,12 +74,16 @@ bool GameModeSettings::installed() const
 bool GameModeSettings::schedulerAvailable() const
 {
     return QFileInfo(env("RAYE_GAME_SYS", QStringLiteral("/sys")) + QStringLiteral("/kernel/sched_ext")).isDir()
-        && QFile::exists(env("RAYE_GAME_SCX", QStringLiteral("/usr/bin/scx_lavd")));
+        && (QFile::exists(env("RAYE_GAME_SCX", QStringLiteral("/usr/bin/scx_lavd")))
+            || QFile::exists(env("RAYE_GAME_SCXCTL", QStringLiteral("/usr/bin/scxctl"))));
 }
 
 void GameModeSettings::read()
 {
-    m_enabled = m_effects = m_scheduler = m_power = true;
+    // the game scheduler (scx_lavd / scx_loader) is opt-in so kernel BORE
+    // remains the desktop default, matching raye-base 1.0.39+
+    m_enabled = m_effects = m_power = true;
+    m_scheduler = false;
     m_on.clear();
     m_off.clear();
     QFile f(confFile());
@@ -94,7 +98,10 @@ void GameModeSettings::read()
             else if (key == QLatin1String("effects"))
                 m_effects = !no;
             else if (key == QLatin1String("scheduler"))
-                m_scheduler = !no;
+                m_scheduler = value == QLatin1String("true")
+                    || value == QLatin1String("1")
+                    || value == QLatin1String("on")
+                    || value == QLatin1String("yes");
             else if (key == QLatin1String("power"))
                 m_power = !no;
             else if (key == QLatin1String("on") || key == QLatin1String("off")) {
