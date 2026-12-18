@@ -12250,16 +12250,16 @@ msgid ""
 msgstr ""
 
 msgctxt "@info"
-msgid "Sign in and unlock with a short number. Your password keeps working, and it's still needed for administrator tasks."
-msgstr "Inicia sesión y desbloquea con un número corto. Tu contraseña sigue funcionando y se sigue necesitando para las tareas de administrador."
+msgid "Sign in and unlock with a short number. Your password keeps working, and changes to the system (sudo) still ask for it."
+msgstr "Inicia sesión y desbloquea con un número corto. Tu contraseña sigue funcionando, y los cambios en el sistema (sudo) la siguen pidiendo."
 
 msgctxt "@info"
 msgid "If you forget your PIN or password, answer them on the sign-in or lock screen to set a new one."
 msgstr "Si olvidas tu PIN o tu contraseña, respóndelas en la pantalla de inicio de sesión o de bloqueo para elegir uno nuevo."
 
 msgctxt "@info"
-msgid "Not set up. Without them, a forgotten password can only be reset by an administrator."
-msgstr "Sin configurar. Sin ellas, solo un administrador puede restablecer una contraseña olvidada."
+msgid "Not set up. Without them, only someone with sudo rights can reset a forgotten password."
+msgstr "Sin configurar. Sin ellas, solo alguien con permisos de sudo puede restablecer una contraseña olvidada."
 
 msgctxt "@info"
 msgid "4 to 12 digits. Apps that keep passwords in KDE Wallet (Wi-Fi, browsers) ask for your password once after you sign in with a PIN."

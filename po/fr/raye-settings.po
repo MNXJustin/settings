@@ -12179,8 +12179,8 @@ msgstr "Connectez-vous et déverrouillez avec un court nombre. Votre mot de pass
 #, kde-format
 
 msgctxt "@info"
-msgid "Sign in and unlock with a short number. Your password keeps working, and it's still needed for administrator tasks."
-msgstr "Connectez-vous et déverrouillez avec un court numéro. Votre mot de passe fonctionne toujours et reste nécessaire pour les tâches d'administrateur."
+msgid "Sign in and unlock with a short number. Your password keeps working, and changes to the system (sudo) still ask for it."
+msgstr "Connectez-vous et déverrouillez avec un court numéro. Votre mot de passe fonctionne toujours, et les changements au système (sudo) le demandent toujours."
 
 msgctxt "@title"
 msgid "Security questions"
@@ -12232,8 +12232,8 @@ msgid "If you forget your PIN or password, answer them on the sign-in or lock sc
 msgstr "Si vous oubliez votre NIP ou votre mot de passe, répondez-y sur l'écran de connexion ou de verrouillage pour en choisir un nouveau."
 
 msgctxt "@info"
-msgid "Not set up. Without them, a forgotten password can only be reset by an administrator."
-msgstr "Pas configurées. Sans elles, seul un administrateur peut réinitialiser un mot de passe oublié."
+msgid "Not set up. Without them, only someone with sudo rights can reset a forgotten password."
+msgstr "Pas configurées. Sans elles, seule une personne avec les droits sudo peut réinitialiser un mot de passe oublié."
 
 msgctxt "@info"
 msgid "4 to 12 digits. Apps that keep passwords in KDE Wallet (Wi-Fi, browsers) ask for your password once after you sign in with a PIN."

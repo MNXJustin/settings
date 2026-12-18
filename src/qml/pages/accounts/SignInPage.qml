@@ -123,7 +123,7 @@ PageScaffold {
         title: i18nc("@title", "PIN")
         description: methods.hasPin
                      ? i18nc("@info", "You can sign in and unlock with your PIN or your password.")
-                     : i18nc("@info", "Sign in and unlock with a short number. Your password keeps working, and it's still needed for administrator tasks.")
+                     : i18nc("@info", "Sign in and unlock with a short number. Your password keeps working, and changes to the system (sudo) still ask for it.")
         Row {
             spacing: Theme.s2
             Button {
@@ -148,7 +148,7 @@ PageScaffold {
         title: i18nc("@title", "Security questions")
         description: methods.questions.length === 3
                      ? i18nc("@info", "If you forget your PIN or password, answer them on the sign-in or lock screen to set a new one.")
-                     : i18nc("@info", "Not set up. Without them, a forgotten password can only be reset by an administrator.")
+                     : i18nc("@info", "Not set up. Without them, only someone with sudo rights can reset a forgotten password.")
         buttonText: methods.questions.length === 3 ? i18nc("@action:button", "Change") : i18nc("@action:button", "Set up")
         enabled: !methods.busy
         onButtonClicked: questionsDialog.open()
@@ -303,7 +303,7 @@ PageScaffold {
         id: pinDialog
         title: methods.hasPin ? i18nc("@title:window", "Change your PIN") : i18nc("@title:window", "Set up a PIN")
         primaryText: i18nc("@action:button", "OK")
-        primaryEnabled: !methods.busy && pinPassword.text !== "" && SignInMethods.pinProblem(pinField.text, pinConfirm.text) === ""
+        primaryEnabled: !methods.busy && pinPassword.text !== "" && methods.pinProblem(pinField.text, pinConfirm.text) === ""
         onOpened: page.methodError = ""
         onAccepted: methods.setPin(pinPassword.text, pinField.text)
         onClosed: { pinPassword.clear(); pinField.clear(); pinConfirm.clear() }
@@ -316,9 +316,9 @@ PageScaffold {
         }
         Text {
             Layout.fillWidth: true
-            visible: page.methodError !== "" || (pinField.text !== "" && SignInMethods.pinProblem(pinField.text, pinConfirm.text) !== "" && pinConfirm.text !== "")
+            visible: page.methodError !== "" || (pinField.text !== "" && methods.pinProblem(pinField.text, pinConfirm.text) !== "" && pinConfirm.text !== "")
             wrapMode: Text.Wrap
-            text: page.methodError !== "" ? page.methodError : page.describe(SignInMethods.pinProblem(pinField.text, pinConfirm.text))
+            text: page.methodError !== "" ? page.methodError : page.describe(methods.pinProblem(pinField.text, pinConfirm.text))
             font: Theme.bodyStrong
             color: Theme.critical
         }
