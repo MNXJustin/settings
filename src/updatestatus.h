@@ -5,7 +5,9 @@
 #pragma once
 
 #include <QFileSystemWatcher>
+#include <QJsonObject>
 #include <QObject>
+#include <QProcess>
 #include <QStringList>
 #include <QTimer>
 #include <QVariantList>
@@ -81,12 +83,24 @@ class UpdateStatus : public QObject
     // that is not one of Raye's); busy while a change runs
     Q_PROPERTY(QString channel READ channel NOTIFY channelChanged)
     Q_PROPERTY(bool channelBusy READ channelBusy NOTIFY channelChanged)
+    // Raye 3.0 Rust updater NDJSON IPC (`raye-update-rs serve`) properties:
+    // Store-owned app updates handed off in state.json / check response
+    Q_PROPERTY(QVariantList storeApps READ storeApps NOTIFY changed)
+    // Flatpak updates reported by `check` (visibility only unless opt-in apply)
+    Q_PROPERTY(QVariantList flatpakPending READ flatpakPending NOTIFY changed)
+    // Latest live progress/warning line streamed from NDJSON events
+    Q_PROPERTY(QString liveProgressMessage READ liveProgressMessage NOTIFY changed)
+    // Latest pre/post Btrfs/Snapper restore point metadata
+    Q_PROPERTY(QVariantMap lastSnapshot READ lastSnapshot NOTIFY changed)
+    // True when `raye-update-rs` is available for NDJSON IPC streaming
+    Q_PROPERTY(bool rustIpcAvailable READ rustIpcAvailable NOTIFY changed)
 
 public:
     // the restart itself: call done(false) when it could not be asked for
     using RestartRequest = std::function<void(std::function<void(bool)> done)>;
 
     explicit UpdateStatus(const QString &path, QObject *parent = nullptr);
+    ~UpdateStatus() override;
 
     QString state() const { return m_state; }
     int count() const { return m_count; }
@@ -124,6 +138,11 @@ public:
     QString checkProblem() const { return m_checkProblem; }
     QString channel() const { return m_channel; }
     bool channelBusy() const { return m_channelBusy; }
+    QVariantList storeApps() const { return m_storeApps; }
+    QVariantList flatpakPending() const { return m_flatpakPending; }
+    QString liveProgressMessage() const { return m_liveProgressMessage; }
+    QVariantMap lastSnapshot() const { return m_lastSnapshot; }
+    bool rustIpcAvailable() const;
     // the channel a raye-insider.sources text names
     static QString channelOfSource(const QByteArray &text);
     // read from apt's log the first time someone asks (the history page)
@@ -133,6 +152,10 @@ public:
     Q_INVOKABLE void restartAndInstall();
     // installs now what needs no restart; the rest waits for one
     Q_INVOKABLE void installNow();
+    // opt-in live install that also updates Flatpak apps via raye-update-rs
+    Q_INVOKABLE void installNowWithFlatpak();
+    // run non-destructive dpkg/APT self-heal via raye-update-rs
+    Q_INVOKABLE void repair();
     Q_INVOKABLE void pause(int weeks);
     Q_INVOKABLE void resume();
     // undo "Update and restart": the updates stay downloaded
@@ -156,7 +179,9 @@ public:
     void reload();
     // for the tests: the raye-update program, the file a package drops to
     // ask for a restart, and the restart itself
-    void setToolPath(const QString &path) { m_toolPath = path; }
+    void setToolPath(const QString &path) { m_toolPath = path; m_toolPathOverridden = true; }
+    void setRustDaemonPath(const QString &path);
+    void setRustDaemonArguments(const QStringList &args);
     void setRebootRequiredPath(const QString &path);
     void setHistoryPath(const QString &path);
     void setInsiderSourcePath(const QString &path) { m_insiderPath = path; reloadChannel(); }
@@ -188,9 +213,32 @@ private:
     void watchStateFolder();
     void followCheck();
     void endCheck(const QString &problem);
+    void applyStateObject(const QJsonObject &o);
+    bool shouldUseRustIpc() const;
+    bool ensureIpcRunning();
+    bool sendIpcRequest(const QString &cmd, const QJsonObject &extra = {});
+    void onIpcStdout();
+    void handleIpcLine(const QByteArray &line);
+    void handleIpcEvent(const QJsonObject &event);
+    void handleIpcResponse(const QString &id, const QJsonObject &msg);
+    void stopIpc();
 
     QString m_path;
     QString m_toolPath = QStringLiteral("/usr/bin/raye-update");
+    bool m_toolPathOverridden = false;
+    QString m_rustDaemonPath = QStringLiteral("/usr/bin/raye-update-rs");
+    QStringList m_rustDaemonArgs;
+    bool m_rustDaemonOverridden = false;
+    QProcess *m_ipcProcess = nullptr;
+    QByteArray m_ipcBuffer;
+    quint64 m_ipcNextId = 1;
+    QString m_activeCheckId;
+    QString m_activeApplyId;
+    QString m_activeRepairId;
+    QVariantList m_storeApps;
+    QVariantList m_flatpakPending;
+    QString m_liveProgressMessage;
+    QVariantMap m_lastSnapshot;
     QString m_rebootRequiredPath = QStringLiteral("/run/reboot-required");
     QString m_historyPath = QStringLiteral("/var/log/apt/history.log");
     QString m_insiderPath = QStringLiteral("/etc/apt/sources.list.d/raye-insider.sources");
