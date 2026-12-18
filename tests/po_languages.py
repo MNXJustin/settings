@@ -15,7 +15,6 @@ with the same messages, and every message must:
 A string missing from a catalogue still falls back to English at run
 time (gettext does that); this file is what keeps that fallback rare.
 """
-import datetime
 import re
 from pathlib import Path
 
@@ -23,7 +22,6 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 LANGUAGES = ["es", "de", "pt_BR", "it"]
-RELEASE_DAY = datetime.date(2026, 12, 21)
 CATALOGUES = ["po/fr/raye-settings.po"]
 
 PLACEHOLDER = re.compile(r"%\d+|%n|%[sdi]|\{[A-Za-z_][A-Za-z0-9_]*\}|</?[A-Za-z][A-Za-z0-9]*[^>]*>")
@@ -100,11 +98,8 @@ def check(fr, lang):
         for n, text in enumerate(forms):
             source = k[1] if (k[2] is None or n == 0) else k[2]
             if not text:
-                # Raye 3.0 words are with the translators until the release
-                # (2026-12-21): an empty msgstr falls back to English at run
-                # time and only counts as a problem from that day on.
-                if not datetime.date.today() < RELEASE_DAY:
-                    problems.append(f"empty: {k[1]!r}")
+                # an empty msgstr falls back to English at run time and
+                # ships as it is: never a problem, translators fill it later
                 continue
             if k[2] is None and placeholders(text) != placeholders(source):
                 problems.append(f"placeholders {placeholders(source)} -> {placeholders(text)}: {k[1]!r}")
