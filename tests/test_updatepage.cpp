@@ -413,6 +413,20 @@ private Q_SLOTS:
         QCOMPARE(lock("'beta', false, []"), QStringLiteral("sign-in"));
         QCOMPARE(lock("'dev', true, ['beta-tester']"), QStringLiteral("apply"));
     }
+
+    void rustUpdaterPropertiesWiredWithGracefulFallback()
+    {
+        QFile f(QStringLiteral(SOURCE_DIR "/src/qml/pages/update/UpdatePage.qml"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QString page = QString::fromUtf8(f.readAll());
+        QVERIFY(page.contains(QStringLiteral("status.rustIpcAvailable")));
+        QVERIFY(page.contains(QStringLiteral("status.liveProgressMessage")));
+        QVERIFY(page.contains(QStringLiteral("status.storeApps")));
+        QVERIFY(page.contains(QStringLiteral("status.flatpakPending")));
+        QVERIFY(page.contains(QStringLiteral("status.lastSnapshot")));
+        QVERIFY(page.contains(QStringLiteral("page.status.repair()")));
+        QVERIFY(page.contains(QStringLiteral("page.status.installNowWithFlatpak()")));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestUpdatePage)
