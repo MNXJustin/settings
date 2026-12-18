@@ -98,3 +98,10 @@ def test_limiter_treats_a_broken_state_file_as_locked_not_open(tmp_path):
     path.write_text("{not json")
     lim = core.Limiter(path, free=5, delays=[60], suspend_after=99, now=lambda: 5.0)
     assert lim.wait("answers") == 60
+
+
+def test_a_verifier_made_by_the_account_server_checks_here():
+    # made by raye-account-server (Rust argon2) from the same three answers
+    made = json.loads((pathlib.Path(__file__).parent / "data" / "server-verifier.json").read_text(encoding="utf-8"))
+    assert core.verify_answers(made["verifier"], made["right"])
+    assert not core.verify_answers(made["verifier"], made["wrong"])
