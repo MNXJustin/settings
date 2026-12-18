@@ -14,6 +14,7 @@ import hmac
 import json
 import os
 import re
+import subprocess
 import sys
 
 # python3 -I leaves the script's own (root-owned) folder out of sys.path
@@ -27,7 +28,10 @@ MAX_REQUEST = 8192
 NO = {"ok": False}
 
 PIN_LIMITS = dict(free=5, delays=[30, 60, 300, 900, 3600], suspend_after=15)
-ANSWER_LIMITS = dict(free=3, delays=[60, 600, 3600, 86400], suspend_after=10**9)
+# Answers can set a password, which for an administrator is root: few
+# tries, long waits, and after 9 wrong ones the questions stop working until
+# they are set again in Settings (which needs the password).
+ANSWER_LIMITS = dict(free=3, delays=[300, 3600, 86400], suspend_after=9)
 PASSWORD_LIMITS = dict(free=5, delays=[30, 60, 300, 900], suspend_after=10**9)
 
 
@@ -37,9 +41,10 @@ def _bad_password(secret):
 
 class Service:
     def __init__(self, state_dir, uid_of, check_password, set_password,
-                 greeter_uids=(), cost=core.DEFAULT, now=None):
+                 greeter_uids=(), cost=core.DEFAULT, now=None, account_locked=lambda user: False):
         self.state_dir = os.fspath(state_dir)
         self.uid_of, self.check_password, self.set_password = uid_of, check_password, set_password
+        self.account_locked = account_locked
         self.greeter_uids, self.cost = set(greeter_uids), cost
         self.now = now or __import__("time").time
 
@@ -49,6 +54,22 @@ class Service:
         os.makedirs(path, mode=0o700, exist_ok=True)
         os.chmod(path, 0o700)
         return path
+
+    def _claim(self, uid, user):
+        """The folder belongs to the person by name AND uid. A folder left by
+        someone whose uid was given to a new account is emptied."""
+        folder = self._dir(uid)
+        owner = os.path.join(folder, "owner")
+        try:
+            with open(owner, encoding="utf-8") as f:
+                if f.read().strip() == user:
+                    return
+        except (FileNotFoundError, UnicodeDecodeError):
+            pass
+        for name in ("pin", "questions", "limits.json"):
+            with contextlib.suppress(FileNotFoundError):
+                os.unlink(os.path.join(folder, name))
+        core.write_private(owner, user + "\n")
 
     def _read(self, uid, name):
         try:
@@ -79,7 +100,7 @@ class Service:
 
     def handle(self, caller, req):
         user = req.get("user")
-        if not isinstance(user, str) or not NAME.match(user):
+        if not isinstance(user, str) or not NAME.fullmatch(user):
             return NO
         uid = self.uid_of(user)
         if not isinstance(uid, int) or uid < FIRST_PERSON_UID:
@@ -94,8 +115,14 @@ class Service:
         }
         if not allowed.get(op, False):
             return NO
-        with self._locked(uid):
-            return getattr(self, "op_" + op.replace("-", "_"))(uid, user, req)
+        try:
+            with self._locked(uid):
+                self._claim(uid, user)
+                return getattr(self, "op_" + op.replace("-", "_"))(uid, user, req)
+        except OSError:
+            # cannot save a try (full disk...): no check, a plain no; the
+            # password path in PAM is not affected
+            return NO
 
     @contextlib.contextmanager
     def _locked(self, uid):
@@ -115,13 +142,14 @@ class Service:
         if lim.wait("pin") or lim.suspended("pin"):
             core.verify_secret(stored, "")  # same time as a real check
             return NO
+        before = lim.failed("pin")  # saved first: no saving, no check
         if core.verify_secret(stored.strip(), pin):
             lim.succeeded("pin")
             return {"ok": True}
         # Digits that are the person's password: PAM signs them in with it
         # right after this "no", so it is not a wrong PIN.
-        if not self.check_password(user, pin):
-            lim.failed("pin")
+        if self.check_password(user, pin):
+            lim.forgive("pin", before)
         return NO
 
     def op_status(self, uid, user, req):
@@ -138,20 +166,27 @@ class Service:
             return {"ok": False, "error": core.pin_problem(secret)}
         if kind == "password" and _bad_password(secret):
             return {"ok": False, "error": "password-rule"}
+        if kind == "password" and self.account_locked(user):
+            return NO
         lim = self._limiter(uid, ANSWER_LIMITS)
+        if lim.suspended("answers"):
+            return NO
         if lim.wait("answers"):
             return {"ok": False, "error": "wait", "wait": lim.wait("answers")}
         q = self._questions(uid)
         texts = [a if isinstance(a, str) else "" for a in answers]
+        before = lim.failed("answers")  # saved first: no saving, no check
         if not q or not core.verify_answers(q["verifier"], texts):
-            if not q:
-                core.verify_secret(None, "")
-            lim.failed("answers")
             return {"ok": False, "error": "answers", "wait": lim.wait("answers")}
         if kind == "pin":
             core.write_private(os.path.join(self._dir(uid), "pin"), core.hash_secret(secret, self.cost))
         else:
-            self.set_password(user, secret)
+            try:
+                self.set_password(user, secret)
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                # the system's own password rules said no: not a wrong answer
+                lim.forgive("answers", before)
+                return {"ok": False, "error": "password-rule"}
         lim.succeeded("answers")
         lim.succeeded("pin")
         return {"ok": True}
@@ -159,9 +194,10 @@ class Service:
     def _password_ok(self, uid, user, req):
         lim = self._limiter(uid, PASSWORD_LIMITS)
         password = req.get("password")
-        if lim.wait("password") or not isinstance(password, str) or not self.check_password(user, password):
-            if not lim.wait("password"):
-                lim.failed("password")
+        if lim.wait("password") or not isinstance(password, str):
+            return False
+        lim.failed("password")  # saved first: no saving, no check
+        if not self.check_password(user, password):
             return False
         lim.succeeded("password")
         return True
@@ -202,6 +238,7 @@ class Service:
             except ValueError:
                 return {"ok": False, "error": "answers"}
         core.write_private(os.path.join(self._dir(uid), "questions"), json.dumps({"ids": ids, "verifier": verifier}))
+        self._limiter(uid, ANSWER_LIMITS).succeeded("answers")
         return {"ok": True}
 
 
@@ -233,6 +270,17 @@ def system_check_password(user, password, shadow="/etc/shadow"):
     return bool(out) and hmac.compare_digest(out, stored.encode("utf-8"))
 
 
+def system_account_locked(user, shadow="/etc/shadow"):
+    """passwd -l / usermod -L / no password at all: the questions never
+    unlock what an administrator locked."""
+    with open(shadow, encoding="utf-8") as f:
+        for line in f:
+            parts = line.rstrip("\n").split(":")
+            if parts[0] == user and len(parts) > 1:
+                return not parts[1] or parts[1][0] in "!*"
+    return True
+
+
 def system_set_password(user, password):
     import subprocess
     subprocess.run(["chpasswd"], input=f"{user}:{password}\n".encode("utf-8"), check=True, timeout=30)
@@ -242,12 +290,17 @@ def main():
     import pwd
     import socket
     import struct
+    import time
     sock = socket.socket(fileno=os.dup(0))
-    sock.settimeout(10)
+    deadline = time.monotonic() + 5  # the whole request, however it trickles in
     pid, caller, gid = struct.unpack("3i", sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i")))
     data = b""
     with contextlib.suppress(OSError):
         while len(data) < MAX_REQUEST and not data.endswith(b"\n"):
+            left = deadline - time.monotonic()
+            if left <= 0:
+                break
+            sock.settimeout(left)
             chunk = sock.recv(MAX_REQUEST)
             if not chunk:
                 break
@@ -255,7 +308,9 @@ def main():
     greeters = set()
     with contextlib.suppress(KeyError):
         greeters.add(pwd.getpwnam("sddm").pw_uid)
-    svc = Service("/var/lib/raye-signin", system_uid, system_check_password, system_set_password, greeters)
+    svc = Service("/var/lib/raye-signin", system_uid, system_check_password, system_set_password, greeters,
+                  account_locked=system_account_locked)
+    sock.settimeout(30)
     try:
         answer = svc.handle_bytes(caller, data)
     except Exception as e:  # never a trace with secrets in it

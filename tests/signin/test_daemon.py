@@ -96,10 +96,10 @@ def test_wrong_answers_wait_longer_each_time_and_say_nothing_more(w):
     bad = dict(op="recover", user="ana", answers=["x", "y", "z"], kind="pin", secret="530217")
     for _ in range(3):
         assert w.ask(120, **bad) == {"ok": False, "error": "answers", "wait": w.ask(120, op="status", user="ana")["wait"]}
-    assert w.ask(120, op="status", user="ana")["wait"] == 60
+    assert w.ask(120, op="status", user="ana")["wait"] == 300
     good = dict(bad, answers=["rex", "montreal", "mme roy"])
-    assert w.ask(120, **good) == {"ok": False, "error": "wait", "wait": 60}
-    w.clock += 60
+    assert w.ask(120, **good) == {"ok": False, "error": "wait", "wait": 300}
+    w.clock += 300
     assert w.ask(120, **good) == {"ok": True}
 
 
@@ -148,3 +148,72 @@ def test_the_question_ids_match_the_shared_catalog():
 def test_a_device_made_verifier_from_the_server_format_is_accepted():
     v = "$argon2id$v=19$m=65536,t=3,p=1$" + "c2FsdHNhbHRzYWx0c2FsdA" + "$" + "A" * 43
     assert core.acceptable_hash(v)
+
+
+# -- security review fixes ---------------------------------------------------
+def test_a_recycled_uid_does_not_inherit_the_old_persons_pin_or_questions(w, tmp_path):
+    setup_ana(w)
+    USERS_BOB = dict(USERS, bob=1000)
+    USERS_BOB.pop("ana")
+    w.svc.uid_of = USERS_BOB.get
+    assert w.ask(0, op="verify-pin", user="bob", pin="482916")["ok"] is False
+    st = w.ask(120, op="status", user="bob")
+    assert st["pin"] is False and st["questions"] == []
+    r = w.ask(120, op="recover", user="bob", answers=["rex", "montreal", "mme roy"], kind="password", secret="x1")
+    assert r["ok"] is False and w.changed == []
+
+
+def test_a_failure_is_saved_before_the_check_so_a_full_disk_cannot_lift_the_limit(w, monkeypatch):
+    setup_ana(w)
+    def disk_full(*a, **k):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(core, "write_private", disk_full)
+    assert w.ask(0, op="verify-pin", user="ana", pin="482916")["ok"] is False
+    r = w.ask(120, op="recover", user="ana", answers=["rex", "montreal", "mme roy"], kind="pin", secret="530217")
+    assert r["ok"] is False
+
+
+def test_a_leftover_temporary_file_does_not_block_saving(w, tmp_path):
+    setup_ana(w)
+    import os
+    (tmp_path / "1000" / f"limits.json.{os.getpid()}.tmp").write_text("old")
+    assert w.ask(0, op="verify-pin", user="ana", pin="000111")["ok"] is False
+    assert w.ask(0, op="verify-pin", user="ana", pin="482916")["ok"] is True
+
+
+def test_questions_stop_working_after_too_many_wrong_answers(w):
+    setup_ana(w)
+    bad = dict(op="recover", user="ana", answers=["x", "y", "z"], kind="pin", secret="530217")
+    for _ in range(d.ANSWER_LIMITS["suspend_after"]):
+        w.ask(120, **bad)
+        w.clock += 10**6
+    good = dict(bad, answers=["rex", "montreal", "mme roy"])
+    assert w.ask(120, **good)["ok"] is False
+    # setting them again in Settings (with the password) starts over
+    assert w.ask(1000, op="set-questions", user="ana", password="correct horse",
+                 ids=["pet", "city", "teacher"], answers=["Rex", "Montréal", "Mme Roy"])["ok"]
+    assert w.ask(120, **good)["ok"] is True
+
+
+def test_a_locked_account_is_not_unlocked_by_the_questions(w):
+    setup_ana(w)
+    w.svc.account_locked = lambda user: True
+    r = w.ask(120, op="recover", user="ana", answers=["rex", "montreal", "mme roy"], kind="password", secret="new pass 1")
+    assert r["ok"] is False and w.changed == []
+
+
+def test_a_password_the_system_refuses_is_said_and_costs_nothing(w):
+    import subprocess
+    setup_ana(w)
+    def refuse(user, password):
+        raise subprocess.CalledProcessError(1, "chpasswd")
+    w.svc.set_password = refuse
+    good = dict(op="recover", user="ana", answers=["rex", "montreal", "mme roy"], kind="password", secret="a")
+    for _ in range(5):
+        assert w.ask(120, **good) == {"ok": False, "error": "password-rule"}
+    assert w.ask(120, op="status", user="ana")["wait"] == 0
+
+
+def test_a_name_with_a_trailing_newline_is_refused(w):
+    setup_ana(w)
+    assert w.ask(0, op="verify-pin", user="ana\n", pin="482916")["ok"] is False

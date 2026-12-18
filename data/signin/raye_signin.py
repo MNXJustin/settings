@@ -121,9 +121,9 @@ def verify_answers(encoded, answers):
 
 def write_private(path, text):
     """Atomic write, mode 0600, never through a symlink."""
+    import tempfile
     path = os.fspath(path)
-    tmp = f"{path}.{os.getpid()}.tmp"
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    fd, tmp = tempfile.mkstemp(prefix=os.path.basename(path) + ".", suffix=".tmp", dir=os.path.dirname(path) or ".")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
@@ -175,12 +175,25 @@ class Limiter:
         write_private(self.path, json.dumps(self.state))
 
     def failed(self, kind):
-        e = self._entry(kind)
+        """Count a failure and save it. Callers count BEFORE checking, so a
+        failure that cannot be saved (full disk) means no check at all.
+        Returns what was there before, for forgive()."""
+        before = dict(self._entry(kind))
+        e = before
         fails = int(e.get("fails", 0)) + 1
         until = 0
         if fails >= self.free:
             until = self.now() + self.delays[min(fails - self.free, len(self.delays) - 1)]
         self.state[kind] = {"fails": fails, "until": until}
+        self._save()
+        return before
+
+    def forgive(self, kind, before):
+        """Undo a failure counted ahead of a check that turned out right."""
+        if before.get("fails"):
+            self.state[kind] = before
+        else:
+            self.state.pop(kind, None)
         self._save()
 
     def succeeded(self, kind):
