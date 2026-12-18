@@ -125,6 +125,11 @@ PageScaffold {
                                ? i18nc("@info %1 is a package name", "%1 couldn't be installed. We'll try again later.", page.status.errorDetail)
                                : i18nc("@info", "Updates couldn't be installed. We'll try again later.")
         case "firmware-failed": return i18nc("@info", "A firmware update couldn't be installed.")
+        case "elevation_denied": return i18nc("@info", "Administrator permission is required to apply updates.")
+        case "elevation_unavailable": return i18nc("@info", "Privilege elevation isn't available on this system. Run updates from an administrator session.")
+        case "lock_busy": return i18nc("@info", "Another package operation is still running. Try again in a moment.")
+        case "rollback_unavailable": return i18nc("@info", "No pre-update restore point is available to roll back to.")
+        case "rollback_failed": return i18nc("@info", "Couldn't prepare the system rollback. Your current system was not changed.")
         case "check-no-start":
         case "check-failed": return i18nc("@info", "We couldn't start checking for updates. Try again in a moment.")
         default: return i18nc("@info", "Something went wrong. We'll try again later.")
