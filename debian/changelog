@@ -1,3 +1,11 @@
+raye-settings (2.0.10) resolute; urgency=medium
+
+  * Raye 3.0: in the Windows 10 look, Settings rows are flat and the volume
+    mixer stands in columns of vertical sliders.
+  * The About Raye Linux box shows the Raye logo.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 04:56:03 +0000
+
 raye-settings (2.0.9) resolute; urgency=medium
 
   * Raye 3.0: Sign-in options can set up a PIN for the sign-in and lock
