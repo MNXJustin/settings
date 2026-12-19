@@ -267,6 +267,13 @@ void UpdateStatus::handleIpcEvent(const QJsonObject &event)
     } else if (kind == QLatin1String("snapshot")) {
         m_lastSnapshot = event.toVariantMap();
         Q_EMIT changed();
+    } else if (kind == QLatin1String("waiting_for_lock")) {
+        const QString msg = event.value(QStringLiteral("message")).toString();
+        m_waitReason = QStringLiteral("busy");
+        m_liveProgressMessage = msg.isEmpty()
+            ? QStringLiteral("Waiting for package manager lock to clear…")
+            : msg;
+        Q_EMIT changed();
     } else if (kind == QLatin1String("warning")) {
         m_liveProgressMessage = event.value(QStringLiteral("message")).toString();
         Q_EMIT changed();
