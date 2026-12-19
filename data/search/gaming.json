@@ -104,6 +104,38 @@
             ]
         },
         {
+            "id": "gaming/game-mode#stretched-resolution",
+            "label": "Stretched resolution in games",
+            "label_fr": "Résolution étirée dans les jeux",
+            "label_es": "Resolución estirada en los juegos",
+            "label_de": "Gestreckte Auflösung in Spielen",
+            "label_pt": "Resolução esticada nos jogos",
+            "label_it": "Risoluzione allungata nei giochi",
+            "label_uk": "Розтягнута роздільність в іграх",
+            "keywords": [
+                "stretched",
+                "low resolution",
+                "pixelated",
+                "blurry game",
+                "gamescope",
+                "fsr",
+                "integer scaling",
+                "cs2 4:3",
+                "launch options"
+            ],
+            "keywords_fr": [
+                "étiré",
+                "basse résolution",
+                "pixelisé",
+                "jeu flou",
+                "gamescope",
+                "fsr",
+                "mise à l'échelle entière",
+                "cs2 4:3",
+                "options de lancement"
+            ]
+        },
+        {
             "id": "gaming/captures#screenshots-folder",
             "label": "Where screenshots go",
             "label_fr": "Où vont les captures d'écran",
