@@ -1,3 +1,10 @@
+raye-settings (2.0.15) resolute; urgency=medium
+
+  * Raye 3.0: the Update page shows waiting-for-lock and permission errors
+    from the new updater, with end-to-end tests.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Sat, 19 Dec 2026 01:45:00 +0000
+
 raye-settings (2.0.14) resolute; urgency=medium
 
   * Raye 3.0: "I forgot my PIN / password" now shows on the sign-in and lock
