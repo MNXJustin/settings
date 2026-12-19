@@ -145,6 +145,25 @@
             ]
         },
         {
+            "id": "devices/touchpad#touchpad-acceleration",
+            "label": "Touchpad acceleration",
+            "label_fr": "Accélération du pavé tactile",
+            "label_es": "Aceleración del panel táctil",
+            "label_de": "Touchpad-Beschleunigung",
+            "label_pt": "Aceleração do touchpad",
+            "label_it": "Accelerazione del touchpad",
+            "label_uk": "Прискорення сенсорної панелі",
+            "keywords": [
+                "acceleration",
+                "touchpad acceleration",
+                "touchpad sensitivity"
+            ],
+            "keywords_fr": [
+                "accélération du pavé tactile",
+                "sensibilité du pavé tactile"
+            ]
+        },
+        {
             "id": "devices/touchpad#disable-while-typing",
             "label": "Turn the touchpad off while I type",
             "label_fr": "Désactiver le pavé tactile pendant la frappe",
