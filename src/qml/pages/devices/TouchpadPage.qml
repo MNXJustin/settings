@@ -70,7 +70,19 @@ PageScaffold {
         textFromValue: (v) => Math.round((v + 1) * 5 + 1).toString()
         onMoved: input.setValue("pointerAcceleration", value)
     }
-
+    ToggleCard {
+        searchId: "touchpad-acceleration"
+        iconName: "org.raye.settings-mouse-pointer"
+        iconFallback: "input-touchpad"
+        title: i18nc("@title", "Touchpad acceleration")
+        description: i18nc("@info", "The pointer moves further the faster you move your finger")
+        enabled: page.can("supportsPointerAccelerationProfileAdaptive")
+        checked: page.read("pointerAccelerationProfileAdaptive", false)
+        onToggled: {
+            input.setValue(checked ? "pointerAccelerationProfileAdaptive" : "pointerAccelerationProfileFlat", true)
+            input.reload()
+        }
+    }
     ToggleCard {
         searchId: "disable-while-typing"
         iconName: "org.raye.settings-touchpad"
