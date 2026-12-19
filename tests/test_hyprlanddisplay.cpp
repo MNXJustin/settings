@@ -78,6 +78,43 @@ private Q_SLOTS:
         QCOMPARE(HyprlandDisplay::monitorRule(config->output(1)), QStringLiteral("HDMI-A-1,disable"));
     }
 
+    void modelines()
+    {
+        // VESA CVT reduced blanking v2: 1920 x 1080 at 60 Hz is 133.32 MHz, 2000 x 1111
+        QCOMPARE(HyprlandDisplay::modeline(QSize(1920, 1080), 60.0), QStringLiteral("133.320 1920 1928 1960 2000 1080 1097 1105 1111 +hsync -vsync"));
+        QCOMPARE(HyprlandDisplay::modeline(QSize(1920, 1080), 520.0), QStringLiteral("1476.800 1920 1928 1960 2000 1080 1406 1414 1420 +hsync -vsync"));
+        QVERIFY(HyprlandDisplay::modeline(QSize(1280, 960), 240.0).startsWith(QStringLiteral("3")));
+        QVERIFY(HyprlandDisplay::modeline(QSize(0, 1080), 60.0).isEmpty());
+        QVERIFY(HyprlandDisplay::modeline(QSize(1920, 1080), 0.0).isEmpty());
+    }
+
+    void customModeRule()
+    {
+        const KScreen::ConfigPtr config = HyprlandDisplay::configFromMonitors(twoMonitors);
+        DisplayConfig display(config, [](const KScreen::ConfigPtr &) { return true; });
+        display.setSelected(1);
+        // 360 Hz is not in the screen's list: Hyprland gets the timings
+        QVERIFY(display.addCustomMode(1920, 1080, 360.0));
+        const QString rule = HyprlandDisplay::monitorRule(config->output(1));
+        QVERIFY2(rule.startsWith(QStringLiteral("HDMI-A-1,modeline ") + HyprlandDisplay::modeline(QSize(1920, 1080), 360.0) + QLatin1Char(',')), qPrintable(rule));
+        QVERIFY(rule.endsWith(QStringLiteral(",1,transform,1")));
+        // a listed mode still goes by its name
+        display.keepChanges();
+        QVERIFY(display.addCustomMode(1920, 1080, 60.0));
+        QVERIFY(HyprlandDisplay::monitorRule(config->output(1)).startsWith(QStringLiteral("HDMI-A-1,1920x1080@60.00,")));
+        QCOMPARE(HyprlandDisplay::monitorRule(config->output(0)), QStringLiteral("eDP-1,1920x1080@60.00,0x0,1.25"));
+    }
+
+    void unlistedCurrentModeStaysCustom()
+    {
+        // Hyprland runs a mode Raye made: it is not in availableModes
+        QByteArray json(twoMonitors);
+        json.replace("\"refreshRate\":143.99899", "\"refreshRate\":360.0");
+        json.replace("\"width\":2560,\"height\":1440", "\"width\":1920,\"height\":1080");
+        const KScreen::ConfigPtr config = HyprlandDisplay::configFromMonitors(json);
+        QVERIFY(HyprlandDisplay::monitorRule(config->output(1)).startsWith(QStringLiteral("HDMI-A-1,modeline ")));
+    }
+
     void appliesAndSaves()
     {
         QTemporaryDir dir;

@@ -146,7 +146,8 @@ ConfigPtr configFromMonitors(const QByteArray &json)
         const QSize current(m.value(QLatin1String("width")).toInt(), m.value(QLatin1String("height")).toInt());
         const double currentHz = m.value(QLatin1String("refreshRate")).toDouble();
         QString currentId;
-        double distance = 1e9;
+        // within half a hertz: a mode Raye made is not the listed 60 Hz one
+        double distance = 0.5;
         for (const ModePtr &mode : std::as_const(modes)) {
             const double d = std::abs(double(mode->refreshRate()) - currentHz);
             if (mode->size() == current && d < distance) {
@@ -155,7 +156,7 @@ ConfigPtr configFromMonitors(const QByteArray &json)
             }
         }
         if (currentId.isEmpty() && !current.isEmpty()) {
-            currentId = QStringLiteral("%1x%2@%3Hz").arg(current.width()).arg(current.height()).arg(currentHz, 0, 'f', 2);
+            currentId = QStringLiteral("custom-%1x%2@%3").arg(current.width()).arg(current.height()).arg(currentHz, 0, 'f', 2);
             modes.insert(currentId, makeMode(currentId, current, currentHz));
         }
         output->setModes(modes);
@@ -182,8 +183,12 @@ QString monitorRule(const OutputPtr &output)
     if (!output->isEnabled())
         return output->name() + QStringLiteral(",disable");
     const ModePtr mode = output->currentMode();
-    const QString size = mode ? QStringLiteral("%1x%2@%3").arg(mode->size().width()).arg(mode->size().height()).arg(double(mode->refreshRate()), 0, 'f', 2)
-                              : QStringLiteral("preferred");
+    QString size = QStringLiteral("preferred");
+    if (mode) {
+        const QString timings = mode->id().startsWith(QLatin1String("custom-")) ? modeline(mode->size(), double(mode->refreshRate())) : QString();
+        size = !timings.isEmpty() ? QStringLiteral("modeline ") + timings
+                                  : QStringLiteral("%1x%2@%3").arg(mode->size().width()).arg(mode->size().height()).arg(double(mode->refreshRate()), 0, 'f', 2);
+    }
     QString rule = QStringLiteral("%1,%2,%3x%4,%5")
                        .arg(output->name(), size)
                        .arg(output->pos().x())
@@ -192,6 +197,37 @@ QString monitorRule(const OutputPtr &output)
     if (const int transform = transformOfRotation(output->rotation()))
         rule += QStringLiteral(",transform,%1").arg(transform);
     return rule;
+}
+
+QString modeline(const QSize &size, double hz)
+{
+    if (size.width() < 1 || size.height() < 1 || !(hz > 0.0) || hz > 1000.0)
+        return {};
+    // CVT 1.2, reduced blanking version 2: fixed 80 pixel horizontal blank
+    // (8 front porch, 32 sync), 460 us of vertical blank at least, 8 sync
+    // lines after a 1 line front porch, 6 back porch lines, 1 kHz clock steps
+    constexpr double minVBlankUs = 460.0;
+    constexpr int hBlank = 80, hFront = 8, hSync = 32;
+    constexpr int vFrontMin = 1, vSync = 8, vBack = 6;
+    const int h = size.width(), v = size.height();
+    const double hPeriodUs = (1e6 / hz - minVBlankUs) / v;
+    if (!(hPeriodUs > 0.0))
+        return {};
+    const int vBlank = std::max(int(std::floor(minVBlankUs / hPeriodUs)) + 1, vFrontMin + vSync + vBack);
+    const int vTotal = v + vBlank;
+    const int hTotal = h + hBlank;
+    const double clockMHz = std::floor(hz * vTotal * hTotal / 1e3 + 1e-6) / 1e3;
+    const int vSyncStart = v + vBlank - vSync - vBack;
+    return QStringLiteral("%1 %2 %3 %4 %5 %6 %7 %8 %9 +hsync -vsync")
+        .arg(clockMHz, 0, 'f', 3)
+        .arg(h)
+        .arg(h + hFront)
+        .arg(h + hFront + hSync)
+        .arg(hTotal)
+        .arg(v)
+        .arg(vSyncStart)
+        .arg(vSyncStart + vSync)
+        .arg(vTotal);
 }
 
 QString mergeScreenBlock(const QString &existing, const QStringList &rules)
