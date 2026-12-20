@@ -63,6 +63,8 @@ fi
 
 printf '%s\n' "$content" | sed -n 's/^app=//p' | head -n 40 | while IFS= read -r id; do
     case $id in ''|*[!A-Za-z0-9._-]*) continue ;; esac
+    # a welcome greets the desktop it belongs to, never the one switched to
+    case $id in org.kde.plasma-welcome|raye-first-run) continue ;; esac
     file=$(find_app "$id") || continue
     start "$id" "$file"
 done

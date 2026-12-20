@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(raye-settings VERSION 1.0 LANGUAGES CXX)
+project(raye-settings VERSION 1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -96,6 +96,39 @@ target_link_libraries(raye-settings-core PUBLIC
     KF6::ConfigCore KF6::ConfigGui KF6::CoreAddons KF6::I18n KF6::KIOCore KF6::Solid
     KF6::Notifications KF6::WindowSystem KF6::NetworkManagerQt KF6::BluezQt KF6::DBusAddons
     KF6::KCMUtilsQuick KF6::Screen KF6::PulseAudioQt PK::packagekitqt6 PkgConfig::Flatpak crypt)
+
+# One request to raye-signind, for Settings and for the screens' module below.
+add_library(raye-signin-client STATIC src/signin/signinclient.cpp)
+set_target_properties(raye-signin-client PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(raye-signin-client PUBLIC src/signin)
+target_link_libraries(raye-signin-client PUBLIC Qt6::Core Qt6::Network)
+target_link_libraries(raye-settings-core PUBLIC raye-signin-client)
+
+# "I forgot my PIN / password" on the sign-in and lock screens: a QML
+# module of its own (org.raye.signin.recovery), so they never load Settings.
+# The class alone, for its C++ test (tests/test_signinrecovery.cpp).
+add_library(raye-signin-recovery STATIC src/signin/signinrecovery.cpp)
+set_target_properties(raye-signin-recovery PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(raye-signin-recovery PUBLIC src/signin)
+target_link_libraries(raye-signin-recovery PUBLIC raye-signin-client Qt6::Qml)
+# The module the screens load by import path: one MODULE library that is
+# both the types and the plugin, so Qt can open it (a static plugin was
+# installed as a .a nothing could load: tests/test_signinrecoverymodule.cpp)
+qt_add_library(raye-signin-recoveryplugin MODULE src/signin/signinrecovery.cpp)
+qt_add_qml_module(raye-signin-recoveryplugin
+    URI org.raye.signin.recovery
+    VERSION 1.0
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/qml/org/raye/signin/recovery
+    PLUGIN_TARGET raye-signin-recoveryplugin
+    CLASS_NAME RayeSignInRecoveryPlugin
+)
+target_include_directories(raye-signin-recoveryplugin PRIVATE src/signin)
+# Qt looks for lib<plugin>.so next to the qmldir
+set_target_properties(raye-signin-recoveryplugin PROPERTIES PREFIX "lib")
+target_link_libraries(raye-signin-recoveryplugin PRIVATE raye-signin-client Qt6::Qml)
+install(TARGETS raye-signin-recoveryplugin DESTINATION ${KDE_INSTALL_QMLDIR}/org/raye/signin/recovery)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/qml/org/raye/signin/recovery/qmldir
+        DESTINATION ${KDE_INSTALL_QMLDIR}/org/raye/signin/recovery)
 
 # The module is a static plugin: whoever wants the pages imports it.
 set(RAYE_QML_IMPORT ${CMAKE_CURRENT_BINARY_DIR}/qmlimport.cpp)
@@ -214,6 +247,21 @@ install(FILES data/sddm/00-raye-autologin-defaults.conf DESTINATION ${CMAKE_INST
 # Wayland cannot start (pam-auth-update, from the package scripts).
 install(FILES data/pam-configs/raye-session-guard DESTINATION ${CMAKE_INSTALL_PREFIX}/share/pam-configs)
 
+# Sign in with a PIN, and a new PIN or password from the security
+# questions: raye-signind (root, one process per request) and the PAM
+# profile that asks it first on the sign-in and lock screens only.
+set(RAYE_SIGNIN_DIR ${CMAKE_INSTALL_PREFIX}/libexec/raye-signin)
+install(FILES data/signin/raye_signin.py data/signin/raye_signind.py data/signin/questions.json
+        DESTINATION ${RAYE_SIGNIN_DIR})
+# the PAM module itself (C, no interpreter in the sign-in path)
+add_library(pam_raye_pin MODULE src/pam/pam_raye_pin.c)
+set_target_properties(pam_raye_pin PROPERTIES PREFIX "" C_STANDARD 11 C_VISIBILITY_PRESET default)
+target_link_libraries(pam_raye_pin PRIVATE pam)
+install(TARGETS pam_raye_pin DESTINATION ${KDE_INSTALL_LIBDIR}/security)
+install(FILES data/signin/pam-configs/raye-pin DESTINATION ${CMAKE_INSTALL_PREFIX}/share/pam-configs)
+install(FILES data/signin/units/raye-signind.socket data/signin/units/raye-signind@.service
+        DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/system)
+
 # Removed at boot: a desktop switch's one automatic sign-in (desktop-session).
 file(GLOB RAYE_TMPFILES CONFIGURE_DEPENDS data/tmpfiles/*.conf)
 if(RAYE_TMPFILES)
@@ -280,6 +328,10 @@ if(BUILD_TESTING)
         add_test(NAME ${name} COMMAND test-${name})
         set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;LANGUAGE=en")
     endforeach()
+    # the screens' recovery module is its own library
+    target_link_libraries(test-signinrecovery PRIVATE raye-signin-recovery)
+    # loads org.raye.signin.recovery from the build tree, as the screens do
+    add_dependencies(test-signinrecoverymodule raye-signin-recoveryplugin)
     # Identify checks the layer surface of each number window
     target_link_libraries(test-display_identify PRIVATE LayerShellQt::Interface)
     # the switch transition covers each screen with an overlay layer surface
@@ -293,6 +345,15 @@ if(BUILD_TESTING)
         set_tests_properties(${name} PROPERTIES ENVIRONMENT
             "SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR};BUILD_DIR=${CMAKE_CURRENT_BINARY_DIR};LANGUAGE=en")
     endforeach()
+    # the PIN through a real PAM stack and a fake raye-signind
+    add_executable(test-pam-raye-pin tests/pam/tst_pam_raye_pin.c)
+    target_link_libraries(test-pam-raye-pin PRIVATE pam)
+    add_library(pam-raye-pin-probe MODULE tests/pam/probe.c)
+    set_target_properties(pam-raye-pin-probe PROPERTIES PREFIX "" C_VISIBILITY_PRESET default)
+    target_link_libraries(pam-raye-pin-probe PRIVATE pam)
+    add_test(NAME pam-raye-pin COMMAND test-pam-raye-pin $<TARGET_FILE:pam_raye_pin> $<TARGET_FILE:pam-raye-pin-probe>)
+    # the sign-in service, its PAM module's profile and the answer rules
+    add_test(NAME signin-service COMMAND python3 -B -m pytest -q -p no:cacheprovider ${CMAKE_CURRENT_SOURCE_DIR}/tests/signin)
     # the interface itself: every QML file of the module must load
     add_test(NAME qml COMMAND raye-settings --check-qml)
     set_tests_properties(qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;LANGUAGE=en")

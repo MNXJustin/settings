@@ -8,6 +8,7 @@
 #include "pairingagent.h"
 
 #include <BluezQt/Device>
+#include <BluezQt/PendingCall>
 #include <KLocalizedContext>
 #include <KLocalizedString>
 #include <QDBusConnection>
@@ -357,6 +358,44 @@ private Q_SLOTS:
         }
         qInstallMessageHandler(previous);
         QVERIFY2(qmlWarnings.isEmpty(), qPrintable(qmlWarnings.join(QLatin1Char('\n'))));
+    }
+
+    // BlueZ answers org.bluez.Error.Failed with a reason of its own. A
+    // reason without plain words is said as it is, rather than nothing.
+    void errorKeepsTheReasonBluezGave()
+    {
+        const QString reason = QStringLiteral("br-connection-sdp-search");
+        const QString shown = BluetoothSettings::plainError(BluezQt::PendingCall::Failed, reason);
+        QVERIFY2(shown.contains(reason),
+                 qPrintable(QStringLiteral("the message was \"%1\"").arg(shown)));
+
+        // the sentences we already write stay as they are
+        const QString known =
+            BluetoothSettings::plainError(BluezQt::PendingCall::AuthenticationFailed, reason);
+        QVERIFY(!known.contains(reason));
+        QVERIFY(!known.isEmpty());
+
+        // and with nothing to add, the old wording is kept
+        QVERIFY(!BluetoothSettings::plainError(BluezQt::PendingCall::Failed, QString()).isEmpty());
+    }
+
+    // the reasons people meet most get words instead of BlueZ's code
+    void commonReasonsInPlainWords()
+    {
+        const auto shown = [](const char *reason) {
+            return BluetoothSettings::plainError(BluezQt::PendingCall::Failed, QString::fromLatin1(reason));
+        };
+        // earbuds still in their case or connected to a phone
+        for (const char *reason : {"br-connection-page-timeout", "br-connection-timeout", "le-connection-timeout"}) {
+            QVERIFY2(shown(reason).contains(QStringLiteral("phone")), reason);
+            QVERIFY(!shown(reason).contains(QLatin1String(reason)));
+        }
+        // the device was reset and forgot this PC
+        QVERIFY(shown("br-connection-key-missing").contains(QStringLiteral("add it again")));
+        QVERIFY(shown("le-connection-key-missing").contains(QStringLiteral("add it again")));
+        QVERIFY(shown("br-connection-profile-unavailable").contains(QStringLiteral("sound")));
+        // anything else keeps BlueZ's reason
+        QVERIFY(shown("br-connection-lmp-protocol-error").contains(QStringLiteral("br-connection-lmp-protocol-error")));
     }
 };
 

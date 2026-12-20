@@ -1,0 +1,20 @@
+[Unit]
+Description=Raye sign-in request
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/libexec/raye-signin/raye_signind.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+StateDirectory=raye-signin
+StateDirectoryMode=0700
+RuntimeMaxSec=20
+MemoryMax=512M
+TasksMax=16
+LimitCORE=0
+ProtectHome=yes
+ProtectSystem=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+NoNewPrivileges=yes

@@ -115,6 +115,8 @@ public:
     static QString iconFor(int deviceType, const QString &icon);
     // connected first, then by name
     static bool before(bool connectedA, const QString &nameA, bool connectedB, const QString &nameB);
+    // what to show when an action fails, in plain words
+    static QString plainError(int error, const QString &reason = {});
 
 Q_SIGNALS:
     void changed();
@@ -129,7 +131,6 @@ private:
     BluezQt::AdapterPtr adapter() const;
     BluezQt::DevicePtr device(const QString &address) const;
     void track(BluezQt::PendingCall *call, const QString &address, bool pairing);
-    static QString plainError(int error);
 
     BluezQt::Manager *m_manager = nullptr;
     BluetoothDeviceList *m_paired = nullptr;

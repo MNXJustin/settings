@@ -272,7 +272,7 @@ void BluetoothSettings::setPowered(bool on)
     BluezQt::PendingCall *call = a->setPowered(on);
     connect(call, &BluezQt::PendingCall::finished, this, [this](BluezQt::PendingCall *c) {
         if (c->error() != BluezQt::PendingCall::NoError)
-            Q_EMIT actionFailed(QString(), plainError(c->error()));
+            Q_EMIT actionFailed(QString(), plainError(c->error(), c->errorText()));
         refresh();
     });
 }
@@ -294,7 +294,7 @@ void BluetoothSettings::stopScan()
         a->stopDiscovery();
 }
 
-QString BluetoothSettings::plainError(int error)
+QString BluetoothSettings::plainError(int error, const QString &reason)
 {
     switch (error) {
     case BluezQt::PendingCall::AuthenticationCanceled:
@@ -310,6 +310,23 @@ QString BluetoothSettings::plainError(int error)
     case BluezQt::PendingCall::NotReady:
         return i18n("Bluetooth is not ready. Turn it on and try again.");
     }
+    // BlueZ's own reason ("br-connection-page-timeout"): the common ones in
+    // plain words, the others as they are rather than nothing
+    const QString why = reason.section(QLatin1String("-connection-"), -1);
+    if (why == QLatin1String("page-timeout") || why == QLatin1String("timeout"))
+        return i18n("The device did not answer. Make sure it is on and close to this PC, and not connected to "
+                    "another device such as your phone. Earbuds must be out of their case.");
+    if (why == QLatin1String("key-missing") || why == QLatin1String("refused")
+        || why == QLatin1String("aborted-by-remote"))
+        return i18n("The device does not know this PC any more. Remove it here, put it in pairing mode, "
+                    "then add it again.");
+    if (why == QLatin1String("profile-unavailable"))
+        return i18n("The device is paired, but the sound service did not take it. Restart the PC, then "
+                    "connect it again.");
+    if (why == QLatin1String("busy") || why == QLatin1String("concurrent-connection-limit"))
+        return i18n("Bluetooth is busy. Wait a moment, then try again.");
+    if (!reason.isEmpty())
+        return i18n("That did not work: %1", reason);
     return i18n("That did not work. Try again.");
 }
 
@@ -330,9 +347,9 @@ void BluetoothSettings::track(BluezQt::PendingCall *call, const QString &address
                 }
             }
             setCode(QString(), QString());
-            Q_EMIT pairingFinished(address, ok, ok ? QString() : plainError(c->error()));
+            Q_EMIT pairingFinished(address, ok, ok ? QString() : plainError(c->error(), c->errorText()));
         } else if (!ok) {
-            Q_EMIT actionFailed(address, plainError(c->error()));
+            Q_EMIT actionFailed(address, plainError(c->error(), c->errorText()));
         }
         refresh();
     });

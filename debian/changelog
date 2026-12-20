@@ -1,3 +1,130 @@
+raye-settings (2.0.19) resolute; urgency=medium
+
+  * Raye 3.0: custom resolutions and refresh rates work on Hyprland too.
+  * Raye 3.0: Gaming > Stretched resolution plays a lower resolution
+    stretched to the screen, smooth, sharp or with FSR.
+  * Ukrainian and Russian: Raye 3.0 strings.
+  * The Update page's two new permission errors speak of root access and a
+    sudo user, like the rest of Settings.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Sat, 19 Dec 2026 03:11:38 +0000
+
+raye-settings (2.0.18) resolute; urgency=medium
+
+  * Raye 3.0: the Welcome Center of KDE Plasma and Raye's first-run welcome
+    never come along when the desktop is switched: they greet the desktop
+    they belong to.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 08:30:00 +0000
+
+raye-settings (2.0.17) resolute; urgency=medium
+
+  * Raye 3.0: Personalization > Start has an Add new apps to the desktop
+    switch, on by default.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 06:30:00 +0000
+
+raye-settings (2.0.16) resolute; urgency=medium
+
+  * Raye 3.0: choosing a language whose locale this PC has not generated
+    yet (Ukrainian on a PC set up in English) no longer turns every
+    translation off: the session keeps an installed locale until the system
+    has made the new one, and a file that already names a missing locale is
+    put right when Settings starts.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 05:20:00 +0000
+
+raye-settings (2.0.15) resolute; urgency=medium
+
+  * Raye 3.0: the Update page shows waiting-for-lock and permission errors
+    from the new updater, with end-to-end tests.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Sat, 19 Dec 2026 01:45:00 +0000
+
+raye-settings (2.0.14) resolute; urgency=medium
+
+  * Raye 3.0: "I forgot my PIN / password" now shows on the sign-in and lock
+    screens: their recovery module is installed as a plugin Qt can load
+    (2.0.9 and 2.0.10 installed it as a static archive, so the link never
+    appeared).
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 23:45:59 +0000
+
+raye-settings (2.0.10) resolute; urgency=medium
+
+  * Raye 3.0: in the Windows 10 look, Settings rows are flat and the volume
+    mixer stands in columns of vertical sliders.
+  * The About Raye Linux box shows the Raye logo.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 04:56:03 +0000
+
+raye-settings (2.0.9) resolute; urgency=medium
+
+  * Raye 3.0: Sign-in options can set up a PIN for the sign-in and lock
+    screens. The password keeps working everywhere and stays the only
+    thing administrator tasks (sudo) accept.
+  * Raye 3.0: security questions. Answering them on the sign-in or lock screen
+    sets a new PIN or password. Answers and PINs are kept only as argon2id
+    checks in root-only files, with growing waits after wrong tries.
+  * Game Mode's scheduler is off unless it is turned on, matching raye-base
+    1.0.39.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 03:36:21 +0000
+
+raye-settings (2.0.8) resolute; urgency=medium
+
+  * Raye 3.0: the Pause updates card no longer says security fixes still
+    install: since Raye Update 1.0.14 a pause stops every download and
+    install until it ends.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 01:20:00 +0000
+
+raye-settings (2.0.7) resolute; urgency=medium
+
+  * Raye 2.5: Settings follows the Windows 10 or Windows 11 look: square
+    corners, flat launch tiles and a bar on the chosen category in the
+    Windows 10 look.
+  * New "About Raye Linux" box in System > About (version, edition, kernel).
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 22:21:47 +0000
+
+raye-settings (2.0.6) resolute; urgency=medium
+
+  * Lowering the screen brightness when Energy saver is on is now off until
+    the person turns it on; unplugging the charger no longer dims the screen
+    by itself.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 17 Dec 2026 08:00:00 +0000
+
+raye-settings (2.0.5) resolute; urgency=medium
+
+  * Russian is offered as plain Russian (Russia) in Language and in Regional
+    format, not only as Russian (Ukraine); the same goes for any language
+    whose own country was not made on the PC yet.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 01:20:00 +0000
+
+raye-settings (2.0.4) resolute; urgency=medium
+
+  * Raye 2.5: Display works on Hyprland, where it read and set the screens
+    through KWin that is not there: they now come from hyprctl and are kept
+    in the screens block of the Hyprland user.conf.
+  * Display can set a resolution and a refresh rate the screen does not list
+    (past 240 Hz too) on KWin desktops, with the usual 15 seconds to keep it.
+    On Hyprland it only starts the ones the screen lists.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 16 Dec 2026 14:00:00 +0000
+
+raye-settings (2.0.3) resolute; urgency=medium
+
+  * Raye 2.5: Bluetooth says why a device will not connect, in plain words
+    for the usual cases (earbuds in their case or connected to a phone, a
+    device that forgot this PC) and with BlueZ's own reason otherwise.
+  * Troubleshoot > Audio tells a sound chip that its driver or firmware did
+    not start apart from speakers that are not plugged in.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 16 Dec 2026 12:44:15 +0000
+
 raye-settings (2.0.2) resolute; urgency=high
 
   * Raye Update: an update cut short shows "Repairing an interrupted

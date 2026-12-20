@@ -119,7 +119,7 @@ private Q_SLOTS:
         GameModeSettings gm;
         QVERIFY(gm.enabled());
         QVERIFY(gm.effects());
-        QVERIFY(gm.scheduler());
+        QVERIFY(!gm.scheduler()); // opt-in so kernel BORE stays default
         QVERIFY(gm.power());
         QVERIFY(gm.games().isEmpty());
     }
@@ -140,13 +140,15 @@ private Q_SLOTS:
             QVERIFY2(line.match(QString::fromUtf8(l)).hasMatch(), l.constData());
         }
         gm.setEnabled(false);
-        gm.setScheduler(false);
+        gm.setScheduler(true);
         gm.setPower(false);
         GameModeSettings again;
         QVERIFY(!again.enabled());
         QVERIFY(!again.effects());
-        QVERIFY(!again.scheduler());
+        QVERIFY(again.scheduler());
         QVERIFY(!again.power());
+        again.setScheduler(false);
+        QVERIFY(!GameModeSettings().scheduler());
         // the same answer twice writes nothing and says nothing
         QSignalSpy quiet(&again, &GameModeSettings::changed);
         again.setEnabled(false);

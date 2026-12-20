@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 if [ "$1" = remove ] && command -v pam-auth-update >/dev/null; then
-    pam-auth-update --package --remove raye-session-guard
+    pam-auth-update --package --remove raye-session-guard raye-pin
 fi
 #DEBHELPER#
 exit 0

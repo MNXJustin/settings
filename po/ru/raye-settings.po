@@ -9053,6 +9053,14 @@ msgid "Screenshots"
 msgstr "Снимки экрана"
 
 msgctxt "@title"
+msgid "Add new apps to the desktop"
+msgstr ""
+
+msgctxt "@info"
+msgid "Apps you install get a shortcut on the desktop, and it goes when the app is removed"
+msgstr ""
+
+msgctxt "@title"
 msgid "Show most used apps"
 msgstr "Показывать наиболее часто используемые приложения"
 
@@ -11754,3 +11762,565 @@ msgstr "Не удалось настроить DankMaterialShell. Проверь
 msgctxt "@info"
 msgid "A community bar, launcher and notifications instead of Raye's taskbar and Start, on Hyprland only. Raye downloads it from its makers (Dux Labs) the first time. Turn it off to get Raye's taskbar back."
 msgstr "Панель, средство запуска и уведомления от сообщества вместо панели задач и меню «Пуск» Raye — только в Hyprland. При первом включении Raye загрузит его от разработчиков (Dux Labs). Отключите, чтобы вернуть панель задач Raye."
+
+#: src/backends/bluetooth.cpp:317
+#, kde-format
+msgid ""
+"The device did not answer. Make sure it is on and close to this PC, and not "
+"connected to another device such as your phone. Earbuds must be out of their "
+"case."
+msgstr "Устройство не ответило. Убедитесь, что оно включено, находится рядом с этим ПК и не подключено к другому устройству, например к телефону. Наушники должны быть вне футляра."
+
+#: src/backends/bluetooth.cpp:321
+#, kde-format
+msgid ""
+"The device does not know this PC any more. Remove it here, put it in pairing "
+"mode, then add it again."
+msgstr "Устройство больше не знает этот ПК. Удалите его здесь, переведите в режим сопряжения и добавьте снова."
+
+#: src/backends/bluetooth.cpp:324
+#, kde-format
+msgid ""
+"The device is paired, but the sound service did not take it. Restart the PC, "
+"then connect it again."
+msgstr "Сопряжение выполнено, но звуковая служба не приняла устройство. Перезагрузите ПК и подключите его снова."
+
+#: src/backends/bluetooth.cpp:327
+#, kde-format
+msgid "Bluetooth is busy. Wait a moment, then try again."
+msgstr "Bluetooth занят. Подождите немного и повторите попытку."
+
+#: src/backends/bluetooth.cpp:329
+#, kde-format
+msgid "That did not work: %1"
+msgstr "Не удалось: %1"
+
+#: src/backends/display.cpp:628
+#, kde-format
+msgid "That resolution can't be used. Nothing was changed."
+msgstr "Это разрешение нельзя использовать. Ничего не изменено."
+
+#: src/backends/display.cpp:636
+#, kde-format
+msgid "This screen does not list that resolution. Nothing was changed."
+msgstr "Этот экран не поддерживает такое разрешение. Ничего не изменено."
+
+#: src/qml/pages/gaming/WindowsProgramsPage.qml:43
+#, kde-format
+msgctxt "@info"
+msgid "Removing a Windows program deletes it and can delete its settings."
+msgstr "Удаление программы Windows сотрёт её и может удалить её настройки."
+
+#: src/qml/pages/gaming/WindowsProgramsPage.qml:90
+#, kde-format
+msgid ""
+"This runs the program’s uninstaller. Other programs in the same Windows "
+"space will close."
+msgstr "Запустится программа удаления. Остальные программы в этом пространстве Windows будут закрыты."
+
+#: src/qml/pages/personalization/DesktopEnvironmentPage.qml:52
+#, kde-format
+msgctxt "@title desktop environment"
+msgid "KDE Plasma (standard)"
+msgstr "KDE Plasma (стандартная)"
+
+#: src/qml/pages/personalization/DesktopEnvironmentPage.qml:253
+#, kde-format
+msgctxt "@info"
+msgid ""
+"KDE Plasma as KDE makes it: its own look, taskbar and shortcuts, on the same "
+"fast Raye system. Your Raye desktop is kept as it is for when you come back."
+msgstr "KDE Plasma в том виде, как её делает KDE: собственный вид, панель задач и сочетания клавиш в той же быстрой системе Raye. Рабочий стол Raye сохранится таким, как есть."
+
+#: src/qml/pages/personalization/DesktopEnvironmentPage.qml:515
+#, kde-format
+msgctxt "@title"
+msgid "Remove KDE Plasma (standard)"
+msgstr "Удалить KDE Plasma (стандартная)"
+
+#: src/qml/pages/personalization/DesktopEnvironmentPage.qml:517
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The Raye desktop isn't touched, and you can install KDE Plasma (standard) "
+"again here."
+msgstr "Рабочий стол Raye не изменится, и вы сможете снова установить KDE Plasma (стандартная) здесь."
+
+#: src/qml/pages/personalization/DesktopEnvironmentPage.qml:518
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Switch to the Raye desktop first: KDE Plasma (standard) is in use or opens "
+"at your next sign-in."
+msgstr "Сначала переключитесь на рабочий стол Raye: KDE Plasma (стандартная) используется сейчас или откроется при следующем входе."
+
+#: src/qml/pages/personalization/DesktopEnvironmentPage.qml:536
+#, kde-format
+msgctxt "@title:window"
+msgid "Remove KDE Plasma (standard)?"
+msgstr "Удалить KDE Plasma (стандартная)?"
+
+#: src/qml/pages/personalization/DesktopEnvironmentPage.qml:537
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Its sign-in choice is removed from this PC. The Raye desktop stays as it is, "
+"with your settings."
+msgstr "Этот вариант входа будет удалён с ПК. Рабочий стол Raye и ваши настройки останутся без изменений."
+
+#: src/qml/pages/privacy/DeviceSecurityPage.qml:93
+#, kde-format
+msgctxt "@title:window"
+msgid "Restart to add Raye's key?"
+msgstr "Перезагрузить, чтобы добавить ключ Raye?"
+
+#: src/qml/pages/privacy/DeviceSecurityPage.qml:94
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Save your work before you restart. Have your code ready for the blue screen."
+msgstr "Сохраните работу перед перезагрузкой. Подготовьте код для синего экрана."
+
+#: src/qml/pages/privacy/DeviceSecurityPage.qml:192
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Off. Follow the steps below to stop harmful software from starting before "
+"Raye."
+msgstr "Выкл. Выполните шаги ниже, чтобы вредоносные программы не запускались до Raye."
+
+#: src/qml/pages/privacy/DeviceSecurityPage.qml:209
+#, kde-format
+msgctxt "@label"
+msgid "Step 1: Add Raye's key"
+msgstr "Шаг 1: Добавьте ключ Raye"
+
+#: src/qml/pages/privacy/DeviceSecurityPage.qml:212
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Write down the code before you restart. On the blue screen, select Enroll "
+"MOK → Continue → Yes, type the code, then select Reboot."
+msgstr "Запишите код перед перезагрузкой. На синем экране выберите Enroll MOK → Continue → Yes, введите код и выберите Reboot."
+
+#: src/qml/pages/privacy/DeviceSecurityPage.qml:213
+#, kde-format
+msgctxt "@info"
+msgid ""
+"A key is waiting to be added. If you still have the code, select Enroll MOK "
+"→ Continue → Yes on the blue screen, type the code, then select Reboot. If "
+"you lost it, select Continue boot and try again here."
+msgstr "Ключ ожидает добавления. Если код сохранился, на синем экране выберите Enroll MOK → Continue → Yes, введите код и выберите Reboot. Если потеряли — выберите Continue boot и повторите здесь."
+
+#: src/qml/pages/privacy/DeviceSecurityPage.qml:215
+#, kde-format
+msgctxt "@info"
+msgid "Raye's key couldn't be queued. Try again."
+msgstr "Не удалось поставить ключ Raye в очередь. Повторите попытку."
+
+#: src/qml/pages/privacy/DeviceSecurityPage.qml:216
+#, kde-format
+msgctxt "@info"
+msgid "Add Raye's key so this PC can start Raye with Secure Boot on."
+msgstr "Добавьте ключ Raye, чтобы этот ПК мог запускать Raye с включённым Secure Boot."
+
+#: src/qml/pages/privacy/DeviceSecurityPage.qml:220
+#, kde-format
+msgctxt "@action:button"
+msgid "Add Raye's key"
+msgstr "Добавить ключ Raye"
+
+#: src/qml/pages/privacy/DeviceSecurityPage.qml:240
+#, kde-format
+msgctxt "@action:button"
+msgid "Copy code"
+msgstr "Копировать код"
+
+#: src/qml/pages/privacy/DeviceSecurityPage.qml:255
+#, kde-format
+msgctxt "@label"
+msgid "Step 2: Turn on Secure Boot"
+msgstr "Шаг 2: Включите Secure Boot"
+
+#: src/qml/pages/system/AboutPage.qml:149
+#, kde-format
+msgctxt "@title"
+msgid "About Raye Linux"
+msgstr "О Raye Linux"
+
+#: src/qml/pages/system/AboutPage.qml:150
+#, kde-format
+msgctxt "@info"
+msgid "The version, edition and kernel in a small box"
+msgstr "Версия, выпуск и ядро в небольшом окне"
+
+#: src/qml/pages/system/AboutRayeDialog.qml:16
+#, kde-format
+msgctxt "@title:window"
+msgid "About Raye Linux"
+msgstr "О Raye Linux"
+
+#: src/qml/pages/system/AboutRayeDialog.qml:17
+#, kde-format
+msgctxt "@action:button"
+msgid "OK"
+msgstr "ОК"
+
+#: src/qml/pages/system/AboutRayeDialog.qml:49
+#, kde-format
+msgctxt "@info %1 version"
+msgid "Version %1"
+msgstr "Версия %1"
+
+#: src/qml/pages/system/AboutRayeDialog.qml:52
+#, kde-format
+msgctxt "@info %1 kernel release"
+msgid "Kernel %1"
+msgstr "Ядро %1"
+
+#: src/qml/pages/system/AboutRayeDialog.qml:53
+#, kde-format
+msgctxt "@info"
+msgid "Made by the Raye Linux contributors and the free software community."
+msgstr "Создано участниками Raye Linux и сообществом свободного ПО."
+
+#: src/qml/pages/system/AboutRayeDialog.qml:54
+#, kde-format
+msgctxt "@info"
+msgid "Raye Linux is free software: no activation and no product key."
+msgstr "Raye Linux — свободное ПО: без активации и ключа продукта."
+
+#: src/qml/pages/system/DisplayCustomDialog.qml:21
+#, kde-format
+msgctxt "@title:window"
+msgid "Custom resolution"
+msgstr "Своё разрешение"
+
+#: src/qml/pages/system/DisplayCustomDialog.qml:22
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Use a resolution or refresh rate your screen does not list. You will have 15 "
+"seconds to keep it."
+msgstr "Использовать разрешение или частоту обновления вне списка экрана. У вас будет 15 секунд на подтверждение."
+
+#: src/qml/pages/system/DisplayCustomDialog.qml:40
+#, kde-format
+msgctxt "@label"
+msgid "Width in pixels"
+msgstr "Ширина в пикселях"
+
+#: src/qml/pages/system/DisplayCustomDialog.qml:47
+#, kde-format
+msgctxt "@label"
+msgid "Height in pixels"
+msgstr "Высота в пикселях"
+
+#: src/qml/pages/system/DisplayCustomDialog.qml:54
+#, kde-format
+msgctxt "@label"
+msgid "Refresh rate in Hz"
+msgstr "Частота обновления в Гц"
+
+#: src/qml/pages/system/DisplayPage.qml:200
+#, kde-format
+msgid "Display to adjust"
+msgstr "Экран для настройки"
+
+#: src/qml/pages/system/DisplayPage.qml:201
+#, kde-format
+msgid ""
+"Choose which screen the scale, resolution and refresh rate below apply to"
+msgstr "Выберите экран, к которому применяются масштаб, разрешение и частота обновления ниже"
+
+#: src/qml/pages/system/DisplayPage.qml:264
+#, kde-format
+msgid "Custom resolution"
+msgstr "Своё разрешение"
+
+#: src/qml/pages/system/DisplayPage.qml:265
+#, kde-format
+msgid "Use a resolution or refresh rate your screen does not list"
+msgstr "Использовать разрешение или частоту обновления вне списка экрана"
+
+#: src/qml/pages/update/DriversPage.qml:85
+#, kde-format
+msgctxt "@info driver"
+msgid ""
+"Built into Raye · Older NVIDIA cards stay on the open-source driver (do not "
+"run NVIDIA's .run installer)"
+msgstr "Встроено в Raye · Старые видеокарты NVIDIA используют открытый драйвер (не запускайте установщик .run от NVIDIA)"
+
+#: src/qml/pages/update/UpdatePage.qml:100
+#, kde-format
+msgctxt "@info"
+msgid "An earlier update was interrupted. Raye Update is repairing it."
+msgstr "Предыдущее обновление было прервано. Raye Update восстанавливает его."
+
+#: src/qml/pages/update/UpdatePage.qml:102
+#, kde-format
+msgctxt "@info %1 is a package name"
+msgid ""
+"An earlier update was interrupted and %1 couldn't be repaired yet. We'll try "
+"again."
+msgstr "Предыдущее обновление прервано, и %1 пока не удалось восстановить. Мы попробуем снова."
+
+#: src/qml/pages/update/UpdatePage.qml:103
+#, kde-format
+msgctxt "@info"
+msgid ""
+"An earlier update was interrupted and couldn't be repaired yet. We'll try "
+"again."
+msgstr "Предыдущее обновление прервано, и его пока не удалось восстановить. Мы попробуем снова."
+
+#: src/qml/pages/update/UpdatePage.qml:105
+#, kde-format
+msgctxt "@info %1 is a package name"
+msgid "%1 couldn't be installed. We'll try again later."
+msgstr "Не удалось установить %1. Повторим позже."
+
+#: src/qml/pages/update/UpdatePage.qml:106
+#, kde-format
+msgctxt "@info"
+msgid "Updates couldn't be installed. We'll try again later."
+msgstr "Не удалось установить обновления. Повторим позже."
+
+#: src/qml/pages/update/UpdatePage.qml:249
+#, kde-format
+msgctxt "@title"
+msgid "Repairing an interrupted update"
+msgstr "Восстановление прерванного обновления"
+
+#: src/qml/pages/update/UpdatePage.qml:268
+#, kde-format
+msgctxt "@info %1 is a date"
+msgid "Until %1. Nothing is downloaded or installed until then."
+msgstr "До %1. До этого времени ничего не загружается и не устанавливается."
+
+#: src/qml/pages/update/UpdatePage.qml:284
+#, kde-format
+msgctxt "@info"
+msgid "An earlier update was interrupted. Repairing it… Keep your PC on."
+msgstr "Предыдущее обновление прервано. Идёт восстановление… Не выключайте ПК."
+
+#: src/qml/pages/update/UpdatePage.qml:521
+#, kde-format
+msgctxt "@info"
+msgid "Nothing is checked, downloaded or installed while paused."
+msgstr "Во время паузы ничего не проверяется, не загружается и не устанавливается."
+
+#: src/qml/pages/accounts/SignInPage.qml:28
+#, kde-format
+msgctxt "@info"
+msgid "Your PIN is ready. Use it on the sign-in and lock screens."
+msgstr "ПИН-код готов. Используйте его на экранах входа и блокировки."
+
+#: src/qml/pages/accounts/SignInPage.qml:29
+#, kde-format
+msgctxt "@info"
+msgid "Your PIN has been removed."
+msgstr "Ваш ПИН-код удалён."
+
+#: src/qml/pages/accounts/SignInPage.qml:30
+#, kde-format
+msgctxt "@info"
+msgid "Your security questions are saved."
+msgstr "Ваши контрольные вопросы сохранены."
+
+#: src/qml/pages/accounts/SignInPage.qml:56
+#, kde-format
+msgctxt "@label %1 is 1, 2 or 3"
+msgid "Question %1"
+msgstr "Вопрос %1"
+
+#: src/qml/pages/accounts/SignInPage.qml:63
+#, kde-format
+msgctxt "@label"
+msgid "Your answer"
+msgstr "Ваш ответ"
+
+#: src/qml/pages/accounts/SignInPage.qml:64
+#, kde-format
+msgctxt "@label %1 is 1, 2 or 3"
+msgid "Answer %1"
+msgstr "Ответ %1"
+
+#: src/qml/pages/accounts/SignInPage.qml:71
+#, kde-format
+msgctxt "@info"
+msgid "That password isn't right."
+msgstr "Неверный пароль."
+
+#: src/qml/pages/accounts/SignInPage.qml:72
+#, kde-format
+msgctxt "@info"
+msgid "A PIN has 4 to 12 digits."
+msgstr "ПИН-код содержит от 4 до 12 цифр."
+
+#: src/qml/pages/accounts/SignInPage.qml:73
+#, kde-format
+msgctxt "@info"
+msgid "A PIN has digits only."
+msgstr "ПИН-код может содержать только цифры."
+
+#: src/qml/pages/accounts/SignInPage.qml:74
+#, kde-format
+msgctxt "@info"
+msgid "That PIN is too easy to guess. Avoid repeated or consecutive digits."
+msgstr "Этот ПИН-код слишком простой. Избегайте повторяющихся или последовательных цифр."
+
+#: src/qml/pages/accounts/SignInPage.qml:75
+#, kde-format
+msgctxt "@info"
+msgid "The two PINs don't match."
+msgstr "ПИН-коды не совпадают."
+
+#: src/qml/pages/accounts/SignInPage.qml:76
+#, kde-format
+msgctxt "@info"
+msgid "Choose three different questions."
+msgstr "Выберите три разных вопроса."
+
+#: src/qml/pages/accounts/SignInPage.qml:77
+#, kde-format
+msgctxt "@info"
+msgid "Answer all three questions."
+msgstr "Ответьте на все три вопроса."
+
+#: src/qml/pages/accounts/SignInPage.qml:78
+#, kde-format
+msgctxt "@info"
+msgid "Raye's sign-in service didn't answer. Try again in a moment."
+msgstr "Служба входа Raye не ответила. Попробуйте через минуту."
+
+#: src/qml/pages/accounts/SignInPage.qml:123
+#, kde-format
+msgctxt "@title"
+msgid "PIN"
+msgstr "ПИН-код"
+
+#: src/qml/pages/accounts/SignInPage.qml:125
+#, kde-format
+msgctxt "@info"
+msgid "You can sign in and unlock with your PIN or your password."
+msgstr "Вы можете входить и разблокировать систему с помощью ПИН-кода или пароля."
+
+#: src/qml/pages/accounts/SignInPage.qml:126
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Sign in and unlock with a short number. Your password keeps working, and "
+"it's still needed for administrator tasks."
+msgstr "Вход и разблокировка коротким числом. Пароль продолжит работать и по-прежнему нужен для задач администратора."
+
+#: src/qml/pages/accounts/SignInPage.qml:148
+#, kde-format
+msgctxt "@title"
+msgid "Security questions"
+msgstr "Контрольные вопросы"
+
+#: src/qml/pages/accounts/SignInPage.qml:150
+#, kde-format
+msgctxt "@info"
+msgid ""
+"If you forget your PIN or password, answer them on the sign-in or lock "
+"screen to set a new one."
+msgstr "Если забудете ПИН-код или пароль, ответьте на них на экране входа или блокировки, чтобы задать новый."
+
+#: src/qml/pages/accounts/SignInPage.qml:151
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Not set up. Without them, a forgotten password can only be reset by an "
+"administrator."
+msgstr "Не настроены. Без них забытый пароль сможет сбросить только администратор."
+
+#: src/qml/pages/accounts/SignInPage.qml:304
+#, kde-format
+msgctxt "@title:window"
+msgid "Change your PIN"
+msgstr "Изменить ПИН-код"
+
+#: src/qml/pages/accounts/SignInPage.qml:304
+#, kde-format
+msgctxt "@title:window"
+msgid "Set up a PIN"
+msgstr "Настроить ПИН-код"
+
+#: src/qml/pages/accounts/SignInPage.qml:313
+#, kde-format
+msgctxt "@info"
+msgid ""
+"4 to 12 digits. Apps that keep passwords in KDE Wallet (Wi-Fi, browsers) ask "
+"for your password once after you sign in with a PIN."
+msgstr "От 4 до 12 цифр. Приложения с паролями в KDE Wallet (Wi-Fi, браузеры) один раз запросят пароль после входа по ПИН-коду."
+
+#: src/qml/pages/accounts/SignInPage.qml:329
+#: src/qml/pages/accounts/SignInPage.qml:367
+#: src/qml/pages/accounts/SignInPage.qml:404
+#, kde-format
+msgctxt "@label"
+msgid "Your password"
+msgstr "Ваш пароль"
+
+#: src/qml/pages/accounts/SignInPage.qml:336
+#, kde-format
+msgctxt "@label"
+msgid "New PIN"
+msgstr "Новый ПИН-код"
+
+#: src/qml/pages/accounts/SignInPage.qml:343
+#, kde-format
+msgctxt "@label"
+msgid "Confirm the PIN"
+msgstr "Подтвердите ПИН-код"
+
+#: src/qml/pages/accounts/SignInPage.qml:349
+#, kde-format
+msgctxt "@title:window"
+msgid "Remove your PIN"
+msgstr "Удалить ПИН-код"
+
+#: src/qml/pages/accounts/SignInPage.qml:373
+#, kde-format
+msgctxt "@title:window"
+msgid "Security questions"
+msgstr "Контрольные вопросы"
+
+#: src/qml/pages/accounts/SignInPage.qml:384
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Pick three questions only you can answer. Answers ignore capitals, accents "
+"and punctuation. They're kept only as a scrambled check, never as text."
+msgstr "Выберите три вопроса, на которые знаете ответ только вы. Регистр, диакритика и знаки препинания не учитываются. Ответы хранятся только как зашифрованная проверка, не как текст."
+
+#: src/qml/pages/accounts/SignInPage.qml:385
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Anyone who knows these answers can set a new password on this PC, so choose "
+"answers others can't find out or guess."
+msgstr "Тот, кто знает эти ответы, сможет задать новый пароль на этом ПК, поэтому выбирайте ответы, которые нельзя узнать или угадать."
+
+#: src/qml/pages/system/MixerColumn.qml:40
+#, kde-format
+msgctxt "@label %1 is an app or a device"
+msgid "Volume of %1"
+msgstr "Громкость: %1"
+
+#: src/qml/pages/accounts/SignInPage.qml:126
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Sign in and unlock with a short number. Your password keeps working, and "
+"changes to the system (sudo) still ask for it."
+msgstr "Вход и разблокировка коротким числом. Пароль продолжит работать, и системные изменения (sudo) по-прежнему будут его запрашивать."
+
+#: src/qml/pages/accounts/SignInPage.qml:151
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Not set up. Without them, only someone with sudo rights can reset a "
+"forgotten password."
+msgstr "Не настроены. Без них забытый пароль сможет сбросить только пользователь с правами sudo."

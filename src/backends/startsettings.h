@@ -26,6 +26,7 @@ class StartSettings : public QObject
     Q_PROPERTY(bool recommended READ recommended WRITE setRecommended NOTIFY changed)
     Q_PROPERTY(bool recentApps READ recentApps WRITE setRecentApps NOTIFY changed)
     Q_PROPERTY(bool mostUsed READ mostUsed WRITE setMostUsed NOTIFY changed)
+    Q_PROPERTY(bool addNewApps READ addNewApps WRITE setAddNewApps NOTIFY changed)
     Q_PROPERTY(QStringList folders READ folders NOTIFY changed)
     Q_PROPERTY(bool recentAppsFollowed READ recentAppsFollowed CONSTANT)
     Q_PROPERTY(bool mostUsedFollowed READ mostUsedFollowed CONSTANT)
@@ -47,6 +48,9 @@ public:
     void setRecentApps(bool on);
     bool mostUsed() const;
     void setMostUsed(bool on);
+    // [Desktop] AddNewApps: new apps get a shortcut on the desktop (raye-desktop-shortcut)
+    bool addNewApps() const;
+    void setAddNewApps(bool on);
     QStringList folders() const;
     Q_INVOKABLE void setFolder(const QString &id, bool on);
 

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "display.h"
+#include "hyprlanddisplay.h"
+#include "router.h"
 
 #include <KLocalizedString>
 #include <KScreen/Config>
@@ -62,6 +64,13 @@ QList<double> refreshRates(const ModeList &modes, const QSize &size)
     }
     std::sort(rates.begin(), rates.end(), std::greater<double>());
     return rates;
+}
+
+bool validCustomMode(const QSize &size, double hz)
+{
+    constexpr double maxPixelsPerSecond = 8e9;
+    return size.width() >= 320 && size.height() >= 200 && size.width() <= 16384 && size.height() <= 16384 && hz >= 1.0 && hz <= 1000.0
+        && double(size.width()) * size.height() * hz <= maxPixelsPerSecond;
 }
 
 QString refreshText(double hz)
@@ -267,7 +276,7 @@ QString outputName(const OutputPtr &output)
 
 DisplayConfig::DisplayConfig(QObject *parent)
     : QObject(parent)
-    , m_apply(applyThroughKScreen)
+    , m_apply(Router::isHyprlandSession() ? std::function<bool(const ConfigPtr &)>(HyprlandDisplay::apply) : applyThroughKScreen)
 {
     m_confirm.setInterval(1000);
     connect(&m_confirm, &QTimer::timeout, this, &DisplayConfig::tick);
@@ -295,6 +304,19 @@ DisplayConfig::~DisplayConfig()
 
 void DisplayConfig::load()
 {
+    // no KWin on Hyprland: the screens come from hyprctl
+    if (Router::isHyprlandSession()) {
+        m_config = HyprlandDisplay::read();
+        if (!m_config) {
+            setError(i18n("Raye can't read your display settings right now."));
+            return;
+        }
+        const OutputPtr primary = m_config->primaryOutput();
+        const auto list = connected();
+        m_selected = primary ? primary->id() : (list.isEmpty() ? -1 : list.first()->id());
+        Q_EMIT changed();
+        return;
+    }
     auto *operation = new KScreen::GetConfigOperation();
     connect(operation, &KScreen::ConfigOperation::finished, this, [this](KScreen::ConfigOperation *op) {
         if (op->hasError()) {
@@ -589,6 +611,52 @@ void DisplayConfig::setRefreshRate(int index)
     o->setCurrentModeId(mode);
     refreshLogicalSize(m_config, o);
     apply(true);
+}
+
+QSize DisplayConfig::currentSize() const
+{
+    const OutputPtr o = selectedOutput();
+    const ModePtr mode = o ? o->currentMode() : ModePtr();
+    return mode ? mode->size() : QSize();
+}
+
+bool DisplayConfig::addCustomMode(int width, int height, double hz)
+{
+    const OutputPtr o = selectedOutput();
+    const QSize size(width, height);
+    if (!o || !DisplayLogic::validCustomMode(size, hz)) {
+        setError(i18n("That resolution can't be used. Nothing was changed."));
+        return false;
+    }
+    QString id = DisplayLogic::modeFor(o->modes(), size, hz);
+    const ModePtr listed = o->mode(id);
+    if (!listed || listed->size() != size || std::abs(double(listed->refreshRate()) - hz) > 0.01) {
+        // on Hyprland the "custom-" id makes monitorRule send CVT timings
+        id = QStringLiteral("custom-%1x%2@%3").arg(width).arg(height).arg(hz, 0, 'f', 2);
+        auto mode = KScreen::ModePtr::create();
+        mode->setId(id);
+        mode->setSize(size);
+        mode->setRefreshRate(float(hz));
+        KScreen::ModeList modes = o->modes();
+        modes.insert(id, mode);
+        o->setModes(modes);
+        // KWin builds the timings of a mode it does not know from this list
+        if (o->capabilities().testFlag(Output::Capability::CustomModes)) {
+            auto custom = o->customModes();
+            KScreen::ModeInfo info;
+            info.size = size;
+            info.refreshRate = float(hz);
+            info.flags = KScreen::ModeInfo::Flags(KScreen::ModeInfo::Flag::Custom) | KScreen::ModeInfo::Flag::ReducedBlanking;
+            custom.append(info);
+            o->setCustomModes(custom);
+        }
+    }
+    rememberBefore();
+    o->setCurrentModeId(id);
+    refreshLogicalSize(m_config, o);
+    place(o->id(), o->pos());
+    apply(true);
+    return true;
 }
 
 void DisplayConfig::setOrientation(int degrees)

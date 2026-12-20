@@ -211,6 +211,18 @@ private Q_SLOTS:
         QCOMPARE(readConfig(QStringLiteral("rayeshellrc"), {QStringLiteral("Start")}, "Folders"), want.join(QLatin1Char(',')));
     }
 
+    // the switch is on until the user turns it off; raye-desktop-shortcut reads [Desktop] AddNewApps
+    void newAppsGoToTheDesktopUntilTurnedOff()
+    {
+        StartSettings start(path(QStringLiteral("no-menu")));
+        QVERIFY(start.addNewApps());
+        start.setAddNewApps(false);
+        QVERIFY(!start.addNewApps());
+        QCOMPARE(readConfig(QStringLiteral("rayeshellrc"), {QStringLiteral("Desktop")}, "AddNewApps"), QStringLiteral("false"));
+        start.setAddNewApps(true);
+        QVERIFY(start.addNewApps());
+    }
+
     // these words are the ones the shell's key table accepts: a word it does
     // not know would fall back to the default, and the switch would lie
     void foldersAreTheOnesTheShellKnows()

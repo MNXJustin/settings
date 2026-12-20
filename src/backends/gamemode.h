@@ -74,7 +74,7 @@ private:
 
     bool m_enabled = true;
     bool m_effects = true;
-    bool m_scheduler = true;
+    bool m_scheduler = false;
     bool m_power = true;
     bool m_active = false;
     QStringList m_on;

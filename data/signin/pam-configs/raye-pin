@@ -1,0 +1,10 @@
+Name: Raye PIN (sign-in screen and lock screen only; the password always works)
+Default: yes
+Priority: 300
+Auth-Type: Primary
+Auth:
+	[success=ignore default=1]	pam_succeed_if.so quiet service in sddm:kde
+	[success=end default=ignore]	pam_raye_pin.so
+Auth-Initial:
+	[success=ignore default=1]	pam_succeed_if.so quiet service in sddm:kde
+	[success=end default=ignore]	pam_raye_pin.so

@@ -14,7 +14,7 @@ check() {
 }
 export HOME=$dir/home XDG_STATE_HOME=$dir/state XDG_DATA_HOME=$dir/data XDG_DATA_DIRS=$dir/sys
 mkdir -p "$dir/state/raye" "$dir/data/applications" "$dir/sys/applications"
-for id in org.kde.kate org.kde.dolphin org.raye.settings; do touch "$dir/sys/applications/$id.desktop"; done
+for id in org.kde.kate org.kde.dolphin org.raye.settings org.kde.plasma-welcome raye-first-run; do touch "$dir/sys/applications/$id.desktop"; done
 printf '#!/bin/sh\necho "$1 $2" >> %s/started\n' "$dir" > "$dir/launch"; chmod +x "$dir/launch"
 export RAYE_LAUNCHER=$dir/launch
 # the wallet step (raye-settings --wallet-open): written down in the same log
@@ -22,7 +22,7 @@ printf '#!/bin/sh\necho "wallet $1" >> %s/started\n' "$dir" > "$dir/wallet"; chm
 export RAYE_WALLET_OPEN=$dir/wallet
 list=$dir/state/raye/desktop-switch
 write() { # to, seconds ago
-    printf '# Written by Settings\nto=%s\nat=%s\napp=org.kde.kate\napp=org.kde.dolphin\napp=../../bin/sh\napp=not.installed\napp=org.raye.settings\n' \
+    printf '# Written by Settings\nto=%s\nat=%s\napp=org.kde.kate\napp=org.kde.dolphin\napp=../../bin/sh\napp=org.kde.plasma-welcome\napp=raye-first-run\napp=not.installed\napp=org.raye.settings\n' \
         "$1" "$(( $(date +%s) - $2 ))" > "$list"
 }
 started() { cat "$dir/started" 2>/dev/null; }
@@ -31,6 +31,7 @@ write hyprland 5
 XDG_CURRENT_DESKTOP=Hyprland sh "$helper"
 check "the saved passwords open first, then the apps" sh -c "[ \"\$(cut -d' ' -f1 '$dir/started' | tr '\n' ' ')\" = 'wallet org.kde.kate org.kde.dolphin org.raye.settings ' ]"
 check "through the wallet step of Settings" grep -qx "wallet --wallet-open" "$dir/started"
+check "never a welcome: they belong to the desktop they greeted" test -z "$(grep -E 'welcome|first-run' "$dir/started")"
 check "from their own .desktop files" grep -qx "org.kde.kate $dir/sys/applications/org.kde.kate.desktop" "$dir/started"
 check "the list is read once" test ! -e "$list"
 rm -f "$dir/started"

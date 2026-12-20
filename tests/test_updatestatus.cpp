@@ -620,6 +620,138 @@ End-Date: 2026-11-01  07:00:09
         QCOMPARE(u->channel(), QStringLiteral("stable"));
         QVERIFY(!u->channelBusy());
     }
+
+    void rustIpcStreamsEventsFlatpakStoreAppsAndErrors()
+    {
+        writeState("idle");
+        QFile daemon(path(QStringLiteral("fake-raye-update-rs")));
+        QVERIFY(daemon.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        daemon.write(
+            "#!/bin/sh\n"
+            "while IFS= read -r line; do\n"
+            "  case \"$line\" in\n"
+            "    *'\"cmd\":\"check\"'*)\n"
+            "      echo '{\"type\":\"event\",\"id\":\"1\",\"event\":{\"kind\":\"phase\",\"phase\":\"checking\",\"percent\":45,\"message\":\"Refreshing APT\"}}'\n"
+            "      echo '{\"type\":\"response\",\"id\":\"1\",\"status\":\"ok\",\"data\":{\"flatpakPending\":[{\"appId\":\"org.gimp.GIMP\",\"name\":\"GIMP\",\"branch\":\"stable\",\"version\":\"3.0.2\",\"origin\":\"flathub\",\"downloadBytes\":1000}],\"state\":{\"version\":2,\"phase\":\"ready\",\"state\":\"ready\",\"count\":1,\"needsRestart\":false,\"checkedEverything\":true,\"lastCheck\":1797600000,\"pending\":[{\"name\":\"raye-settings\",\"from\":\"2.0.1\",\"to\":\"2.0.2\",\"origin\":\"Raye\",\"kind\":\"system\",\"restart\":false}],\"storeApps\":[{\"name\":\"code\",\"from\":\"1.90\",\"to\":\"1.91\",\"origin\":\"Microsoft\"}]}}}'\n"
+            "      ;;\n"
+            "    *'\"cmd\":\"apply\"'*)\n"
+            "      echo '{\"type\":\"event\",\"id\":\"2\",\"event\":{\"kind\":\"snapshot\",\"stage\":\"pre\",\"provider\":\"snapper\",\"snapshotId\":\"101\",\"ok\":true}}'\n"
+            "      echo '{\"type\":\"event\",\"id\":\"2\",\"event\":{\"kind\":\"package\",\"source\":\"apt\",\"name\":\"raye-settings\",\"state\":\"installed\",\"percent\":100}}'\n"
+            "      echo '{\"type\":\"response\",\"id\":\"2\",\"status\":\"ok\",\"data\":{\"appliedApt\":1,\"appliedFlatpak\":0,\"appliedFirmware\":0,\"rebootRequired\":false,\"snapshot\":{\"provider\":\"snapper\",\"preId\":\"101\",\"postId\":\"102\",\"description\":\"Raye Update\",\"createdAt\":1797600010},\"state\":{\"version\":2,\"phase\":\"idle\",\"state\":\"idle\",\"count\":0,\"needsRestart\":false,\"checkedEverything\":true,\"lastCheck\":1797600010,\"pending\":[],\"storeApps\":[{\"name\":\"code\",\"from\":\"1.90\",\"to\":\"1.91\",\"origin\":\"Microsoft\"}]}}}'\n"
+            "      ;;\n"
+            "    *'\"cmd\":\"repair\"'*)\n"
+            "      echo '{\"type\":\"response\",\"id\":\"3\",\"status\":\"error\",\"error\":{\"code\":\"repair-failed\",\"message\":\"would remove raye-desktop\",\"recoverable\":false}}'\n"
+            "      ;;\n"
+            "  esac\n"
+            "done\n");
+        daemon.close();
+        daemon.setPermissions(daemon.permissions() | QFileDevice::ExeOwner);
+
+        auto u = make();
+        u->setRustDaemonPath(path(QStringLiteral("fake-raye-update-rs")));
+        QVERIFY(u->rustIpcAvailable());
+
+        u->checkNow();
+        QTRY_VERIFY(!u->checkRequested());
+        QCOMPARE(u->phase(), QStringLiteral("ready"));
+        QCOMPARE(u->pending().size(), 1);
+        QCOMPARE(u->storeApps().size(), 1);
+        QCOMPARE(u->flatpakPending().size(), 1);
+        QCOMPARE(u->flatpakPending().first().toMap().value(QStringLiteral("appId")).toString(),
+                 QStringLiteral("org.gimp.GIMP"));
+
+        u->installNow();
+        QTRY_COMPARE(u->phase(), QStringLiteral("idle"));
+        QCOMPARE(u->lastSnapshot().value(QStringLiteral("postId")).toString(), QStringLiteral("102"));
+
+        u->repair();
+        QTRY_COMPARE(u->errorCode(), QStringLiteral("repair-failed"));
+        QVERIFY(u->errorDetail().contains(QStringLiteral("raye-desktop")));
+    }
+
+    void rustIpcFallsBackGracefullyWhenMissing()
+    {
+        writeState("idle");
+        writeTool(0);
+        auto u = make();
+        u->setRustDaemonPath(path(QStringLiteral("does-not-exist-raye-update-rs")));
+        QVERIFY(!u->rustIpcAvailable());
+
+        u->checkNow();
+        QTRY_COMPARE(calls(), QByteArray("check-now\n"));
+    }
+
+    void rustIpcHandlesLockWaitAndElevationErrors()
+    {
+        writeState("idle");
+        QFile daemon(path(QStringLiteral("fake-lock-elev")));
+        QVERIFY(daemon.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        daemon.write(
+            "#!/bin/sh\n"
+            "while IFS= read -r line; do\n"
+            "  case \"$line\" in\n"
+            "    *'\"cmd\":\"check\"'*)\n"
+            "      echo '{\"type\":\"event\",\"id\":\"1\",\"event\":{\"kind\":\"waiting_for_lock\",\"attempt\":1,\"maxAttempts\":5,\"waitMs\":500,\"lockPath\":\"/var/lib/dpkg/lock-frontend\",\"message\":\"Waiting for /var/lib/dpkg/lock-frontend (attempt 1/5)\"}}'\n"
+            "      echo '{\"type\":\"response\",\"id\":\"1\",\"status\":\"ok\",\"data\":{\"flatpakPending\":[],\"state\":{\"version\":2,\"phase\":\"idle\",\"state\":\"idle\",\"count\":0,\"needsRestart\":false,\"checkedEverything\":true,\"lastCheck\":1797600000,\"pending\":[],\"storeApps\":[]}}}'\n"
+            "      ;;\n"
+            "    *'\"cmd\":\"apply\"'*)\n"
+            "      echo '{\"type\":\"response\",\"id\":\"2\",\"status\":\"error\",\"error\":{\"code\":\"elevation_denied\",\"message\":\"Administrator authorization required via pkexec\",\"recoverable\":true}}'\n"
+            "      ;;\n"
+            "    *'\"cmd\":\"repair\"'*)\n"
+            "      echo '{\"type\":\"response\",\"id\":\"3\",\"status\":\"error\",\"error\":{\"code\":\"elevation_unavailable\",\"message\":\"pkexec not found\",\"recoverable\":false}}'\n"
+            "      ;;\n"
+            "  esac\n"
+            "done\n");
+        daemon.close();
+        daemon.setPermissions(daemon.permissions() | QFileDevice::ExeOwner);
+
+        auto u = make();
+        u->setRustDaemonPath(path(QStringLiteral("fake-lock-elev")));
+        QVERIFY(u->rustIpcAvailable());
+
+        QString observedLockMsg;
+        connect(u.get(), &UpdateStatus::changed, this, [&] {
+            if (u->liveProgressMessage().contains(QStringLiteral("lock-frontend")))
+                observedLockMsg = u->liveProgressMessage();
+        });
+
+        u->checkNow();
+        QTRY_VERIFY(!u->checkRequested());
+        QVERIFY(observedLockMsg.contains(QStringLiteral("lock-frontend")));
+
+        u->installNow();
+        QTRY_COMPARE(u->errorCode(), QStringLiteral("elevation_denied"));
+        QVERIFY(u->errorDetail().contains(QStringLiteral("pkexec")));
+
+        u->repair();
+        QTRY_COMPARE(u->errorCode(), QStringLiteral("elevation_unavailable"));
+        QVERIFY(u->errorDetail().contains(QStringLiteral("pkexec")));
+    }
+
+    void rustIpcLiveBinaryDryRunCheckAndApply()
+    {
+        const QString releaseBin = QStringLiteral("/home/techoraye/raye/update/rust/target/release/raye-update-rs");
+        const QString debugBin = QStringLiteral("/home/techoraye/raye/update/rust/target/debug/raye-update-rs");
+        const QString bin = QFileInfo::exists(releaseBin) ? releaseBin : debugBin;
+        if (!QFileInfo::exists(bin))
+            QSKIP("Compiled raye-update-rs binary not present");
+
+        writeState("idle");
+        auto u = make();
+        u->setRustDaemonPath(bin);
+        u->setRustDaemonArguments({QStringLiteral("--dry-run")});
+        QVERIFY(u->rustIpcAvailable());
+
+        u->checkNow();
+        QTRY_VERIFY_WITH_TIMEOUT(!u->checkRequested(), 5000);
+        QVERIFY(u->checkProblem().isEmpty());
+        QVERIFY(!u->pending().isEmpty());
+        QCOMPARE(u->flatpakPending().size(), 1);
+
+        u->installNow();
+        QTRY_VERIFY_WITH_TIMEOUT(!u->lastSnapshot().isEmpty(), 5000);
+        QCOMPARE(u->lastSnapshot().value(QStringLiteral("provider")).toString(), QStringLiteral("snapper"));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestUpdateStatus)

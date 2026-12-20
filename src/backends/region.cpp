@@ -6,6 +6,7 @@
 #include <QCollator>
 #include <QCoreApplication>
 #include <QDBusArgument>
+#include <QPointer>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
@@ -91,6 +92,52 @@ void RegionSettings::readInstalled()
         : QStringList();
     const auto domains = KLocalizedString::availableDomainTranslations("plasmashell");
     setInstalled(parseLocales(output), QStringList(domains.cbegin(), domains.cend()), producible);
+    repairMissingLocale();
+}
+
+QString RegionSettings::fallbackLocale() const
+{
+    for (const QString &prefix : {QStringLiteral("en_US"), QStringLiteral("en_")}) {
+        for (const QString &l : m_locales) {
+            if (l.startsWith(prefix))
+                return l;
+        }
+    }
+    return QStringLiteral("C.UTF-8");
+}
+
+void RegionSettings::repairMissingLocale()
+{
+    if (m_locales.isEmpty())
+        return; // `locale -a` told nothing: do not guess
+    const QString fallback = fallbackLocale();
+    bool repaired = false;
+    for (const QString &key : QStringList{QStringLiteral("LANG")} + formatKeys) {
+        const QString value = m_config->group(formatsGroup).readEntry(key, QString());
+        if (value.isEmpty() || value == QLatin1String("C.UTF-8") || m_locales.contains(value))
+            continue;
+        write(formatsGroup, key, fallback);
+        repaired = true;
+    }
+    if (repaired)
+        m_config->sync();
+}
+
+void RegionSettings::adoptGeneratedLocale(const QString &locale, const QString &formats)
+{
+    // the person may have changed language again while the system worked
+    if (m_config->group(formatsGroup).readEntry("LANG", QString()) != fallbackLocale())
+        return;
+    readInstalled();
+    if (!m_locales.contains(locale))
+        return;
+    write(formatsGroup, QStringLiteral("LANG"), locale);
+    for (const QString &key : formatKeys) {
+        if (m_config->group(formatsGroup).readEntry(key, QString()) == fallbackLocale())
+            write(formatsGroup, key, formats);
+    }
+    m_config->sync();
+    Q_EMIT changed();
 }
 
 void RegionSettings::setInstalled(const QStringList &locales, const QStringList &translations, const QStringList &producible)
@@ -213,6 +260,13 @@ QList<RegionSettings::Language> RegionSettings::usableLanguages(const QStringLis
         if (code.startsWith(QLatin1String("en")) || code.contains(QLatin1Char('@')))
             continue;
         QString locale = localeFor(code, locales);
+        // only another country's variant is installed (ru_UA for Russian):
+        // the language's own country, which can be made, is the plain one
+        const QString usual = QLocale(code).name() + QStringLiteral(".UTF-8");
+        const QString installedTerritory = locale.section(QLatin1Char('_'), 1).section(QLatin1Char('.'), 0, 0);
+        if (!code.contains(QLatin1Char('_')) && locale != usual && !locales.contains(usual) && producible.contains(usual)
+            && (locale.isEmpty() || installedTerritory != preferredTerritory))
+            locale = usual;
         if (locale.isEmpty())
             locale = localeFor(code, producible);
         if (!locale.isEmpty())
@@ -283,10 +337,22 @@ QString RegionSettings::languageName() const
     return nameOf(code);
 }
 
+// The locales of this PC, and the one each language is shown with: a
+// language whose own country was not made yet is offered all the same
+QStringList RegionSettings::choosableLocales() const
+{
+    QStringList all = m_locales;
+    for (const Language &l : m_languages) {
+        if (!all.contains(l.locale))
+            all << l.locale;
+    }
+    return all;
+}
+
 QVariantList RegionSettings::formats() const
 {
     QVariantList list;
-    for (const QString &locale : m_locales) {
+    for (const QString &locale : choosableLocales()) {
         if (locale.contains(QLatin1Char('@')))
             continue;
         list << QVariantMap{{QStringLiteral("locale"), locale}, {QStringLiteral("name"), nameOf(locale)}};
@@ -368,12 +434,17 @@ void RegionSettings::setLanguage(const QString &code)
     // English last, so a word the language lacks still shows
     write(translationsGroup, QStringLiteral("LANGUAGE"),
           code == QLatin1String("en_US") ? code : code + QStringLiteral(":en_US"));
-    write(formatsGroup, QStringLiteral("LANG"), it->locale);
+    // A locale this PC has not generated yet (Ukrainian on a PC set up in
+    // another language) would make gettext drop every translation, in every
+    // app, if the file named it before the system made it: the session
+    // keeps an installed locale until askSystemToFollow's answer comes.
+    const QString session = m_locales.isEmpty() || m_locales.contains(it->locale) ? it->locale : fallbackLocale();
+    write(formatsGroup, QStringLiteral("LANG"), session);
     // the system sets every LC_ variable, and a LANG here does not override
     // them: without these the language changes and the clock does not
     if (chosen.isEmpty()) {
         for (const QString &key : formatKeys)
-            write(formatsGroup, key, it->locale);
+            write(formatsGroup, key, session);
     }
     m_config->sync();
     askSystemToFollow(it->locale, chosen.isEmpty() ? it->locale : chosen);
@@ -396,7 +467,7 @@ void RegionSettings::askSystemToFollow(const QString &language, const QString &f
     // polkit here first, as long as the person needs: the action is
     // auth_admin_keep, so the yes is kept for this program and localed's own
     // check passes at once, with no second prompt.
-    const QString self = QDBusConnection::systemBus().baseService();
+    const QString busName = QDBusConnection::systemBus().baseService();
     QDBusMessage check = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.PolicyKit1"),
                                                         QStringLiteral("/org/freedesktop/PolicyKit1/Authority"),
                                                         QStringLiteral("org.freedesktop.PolicyKit1.Authority"),
@@ -406,7 +477,7 @@ void RegionSettings::askSystemToFollow(const QString &language, const QString &f
     subject << QStringLiteral("system-bus-name");
     subject.beginMap(QMetaType::fromType<QString>(), QMetaType::fromType<QDBusVariant>());
     subject.beginMapEntry();
-    subject << QStringLiteral("name") << QDBusVariant(self);
+    subject << QStringLiteral("name") << QDBusVariant(busName);
     subject.endMapEntry();
     subject.endMap();
     subject.endStructure();
@@ -418,7 +489,7 @@ void RegionSettings::askSystemToFollow(const QString &language, const QString &f
 
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(check, std::numeric_limits<int>::max()),
                                                 QCoreApplication::instance());
-    QObject::connect(watcher, &QDBusPendingCallWatcher::finished, watcher, [entries](QDBusPendingCallWatcher *w) {
+    QObject::connect(watcher, &QDBusPendingCallWatcher::finished, watcher, [self = QPointer<RegionSettings>(this), entries, language, formats](QDBusPendingCallWatcher *w) {
         w->deleteLater();
         const QDBusMessage reply = w->reply();
         // no polkit to ask: localed asks itself, as before
@@ -430,13 +501,20 @@ void RegionSettings::askSystemToFollow(const QString &language, const QString &f
                                                            QStringLiteral("SetLocale"));
         call << entries << true;
         call.setInteractiveAuthorizationAllowed(true);
-        QDBusConnection::systemBus().asyncCall(call, std::numeric_limits<int>::max());
+        if (!self)
+            return;
+        auto *done = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(call, std::numeric_limits<int>::max()), self.data());
+        QObject::connect(done, &QDBusPendingCallWatcher::finished, done, [self, language, formats](QDBusPendingCallWatcher *d) {
+            d->deleteLater();
+            if (self && !d->isError())
+                self->adoptGeneratedLocale(language, formats);
+        });
     });
 }
 
 void RegionSettings::setFormat(const QString &locale)
 {
-    if (!locale.isEmpty() && !m_locales.contains(locale))
+    if (!locale.isEmpty() && !choosableLocales().contains(locale))
         return;
     if (locale == format())
         return;

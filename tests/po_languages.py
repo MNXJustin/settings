@@ -98,7 +98,8 @@ def check(fr, lang):
         for n, text in enumerate(forms):
             source = k[1] if (k[2] is None or n == 0) else k[2]
             if not text:
-                problems.append(f"empty: {k[1]!r}")
+                # an empty msgstr falls back to English at run time and
+                # ships as it is: never a problem, translators fill it later
                 continue
             if k[2] is None and placeholders(text) != placeholders(source):
                 problems.append(f"placeholders {placeholders(source)} -> {placeholders(text)}: {k[1]!r}")

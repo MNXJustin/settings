@@ -22,3 +22,8 @@ override_dh_auto_configure:
 # Device Portal stays off until it is turned on in Settings, for each account
 override_dh_installsystemduser:
 	dh_installsystemduser -X'raye-device-portal.*'
+
+# pam_raye_pin.so links libpam, whose dpkg info in the build chroot carries no
+# shlibs/symbols: its dependency is written by hand (libpam0g in control).
+override_dh_shlibdeps:
+	dh_shlibdeps -Xpam_raye_pin.so

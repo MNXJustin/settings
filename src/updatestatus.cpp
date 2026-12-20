@@ -94,6 +94,257 @@ UpdateStatus::UpdateStatus(const QString &path, QObject *parent)
     reload();
 }
 
+UpdateStatus::~UpdateStatus()
+{
+    stopIpc();
+}
+
+void UpdateStatus::setRustDaemonPath(const QString &path)
+{
+    if (m_rustDaemonPath == path && m_rustDaemonOverridden)
+        return;
+    stopIpc();
+    m_rustDaemonPath = path;
+    m_rustDaemonOverridden = true;
+    Q_EMIT changed();
+}
+
+void UpdateStatus::setRustDaemonArguments(const QStringList &args)
+{
+    if (m_rustDaemonArgs == args)
+        return;
+    stopIpc();
+    m_rustDaemonArgs = args;
+}
+
+bool UpdateStatus::rustIpcAvailable() const
+{
+    return shouldUseRustIpc();
+}
+
+bool UpdateStatus::shouldUseRustIpc() const
+{
+    if (m_rustDaemonPath.isEmpty())
+        return false;
+    if (m_toolPathOverridden && !m_rustDaemonOverridden)
+        return false;
+    const QFileInfo fi(m_rustDaemonPath);
+    return fi.exists() && fi.isExecutable();
+}
+
+bool UpdateStatus::ensureIpcRunning()
+{
+    if (!shouldUseRustIpc())
+        return false;
+    if (m_ipcProcess && m_ipcProcess->state() == QProcess::Running)
+        return true;
+
+    stopIpc();
+    m_ipcProcess = new QProcess(this);
+    m_ipcProcess->setProgram(m_rustDaemonPath);
+    QStringList args = m_rustDaemonArgs;
+    args.append(QStringLiteral("serve"));
+    m_ipcProcess->setArguments(args);
+    m_ipcProcess->setProcessChannelMode(QProcess::SeparateChannels);
+
+    connect(m_ipcProcess, &QProcess::readyReadStandardOutput, this, &UpdateStatus::onIpcStdout);
+    connect(m_ipcProcess, &QProcess::finished, this, [this](int, QProcess::ExitStatus) {
+        if (m_checkRequested && !m_activeCheckId.isEmpty()) {
+            m_activeCheckId.clear();
+            endCheck(QStringLiteral("failed"));
+        }
+        m_activeApplyId.clear();
+        m_activeRepairId.clear();
+        if (m_ipcProcess) {
+            m_ipcProcess->deleteLater();
+            m_ipcProcess = nullptr;
+        }
+    });
+    connect(m_ipcProcess, &QProcess::errorOccurred, this, [this](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart && m_ipcProcess) {
+            m_ipcProcess->deleteLater();
+            m_ipcProcess = nullptr;
+        }
+    });
+
+    m_ipcProcess->start();
+    if (!m_ipcProcess->waitForStarted(3000)) {
+        stopIpc();
+        return false;
+    }
+    return true;
+}
+
+bool UpdateStatus::sendIpcRequest(const QString &cmd, const QJsonObject &extra)
+{
+    if (!ensureIpcRunning() || !m_ipcProcess)
+        return false;
+
+    const QString id = QString::number(m_ipcNextId++);
+    QJsonObject req = extra;
+    req.insert(QStringLiteral("id"), id);
+    req.insert(QStringLiteral("cmd"), cmd);
+
+    if (cmd == QLatin1String("check"))
+        m_activeCheckId = id;
+    else if (cmd == QLatin1String("apply"))
+        m_activeApplyId = id;
+    else if (cmd == QLatin1String("repair"))
+        m_activeRepairId = id;
+
+    QByteArray line = QJsonDocument(req).toJson(QJsonDocument::Compact);
+    line.append('\n');
+    const qint64 written = m_ipcProcess->write(line);
+    if (written != line.size()) {
+        stopIpc();
+        return false;
+    }
+    return true;
+}
+
+void UpdateStatus::onIpcStdout()
+{
+    if (!m_ipcProcess)
+        return;
+    m_ipcBuffer.append(m_ipcProcess->readAllStandardOutput());
+    int nl = -1;
+    while ((nl = m_ipcBuffer.indexOf('\n')) >= 0) {
+        const QByteArray line = m_ipcBuffer.left(nl).trimmed();
+        m_ipcBuffer.remove(0, nl + 1);
+        if (!line.isEmpty())
+            handleIpcLine(line);
+    }
+}
+
+void UpdateStatus::handleIpcLine(const QByteArray &line)
+{
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(line, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return;
+
+    const QJsonObject obj = doc.object();
+    const QString type = obj.value(QStringLiteral("type")).toString();
+    if (type == QLatin1String("event")) {
+        handleIpcEvent(obj.value(QStringLiteral("event")).toObject());
+    } else if (type == QLatin1String("response")) {
+        handleIpcResponse(obj.value(QStringLiteral("id")).toString(), obj);
+    }
+}
+
+void UpdateStatus::handleIpcEvent(const QJsonObject &event)
+{
+    const QString kind = event.value(QStringLiteral("kind")).toString();
+    if (kind == QLatin1String("phase")) {
+        const QString phase = event.value(QStringLiteral("phase")).toString();
+        const int pct = qBound(0, event.value(QStringLiteral("percent")).toInt(), 100);
+        const QString msg = event.value(QStringLiteral("message")).toString();
+        if (!phase.isEmpty())
+            m_phase = phase;
+        if (m_phase == QLatin1String("checking")) {
+            m_sawChecking = true;
+            m_checkPercent = pct;
+        } else if (m_phase == QLatin1String("installing")) {
+            m_installPercent = pct;
+        }
+        m_liveProgressMessage = msg;
+        Q_EMIT changed();
+    } else if (kind == QLatin1String("package")) {
+        const QString name = event.value(QStringLiteral("name")).toString();
+        const QString pkgState = event.value(QStringLiteral("state")).toString();
+        const int pct = qBound(0, event.value(QStringLiteral("percent")).toInt(), 100);
+        m_installPercent = pct;
+        m_liveProgressMessage = QStringLiteral("%1: %2").arg(name, pkgState);
+        for (int i = 0; i < m_pending.size(); ++i) {
+            QVariantMap entry = m_pending.at(i).toMap();
+            if (entry.value(QStringLiteral("name")).toString() == name) {
+                entry.insert(QStringLiteral("state"), pkgState);
+                m_pending[i] = entry;
+                break;
+            }
+        }
+        Q_EMIT changed();
+    } else if (kind == QLatin1String("snapshot")) {
+        m_lastSnapshot = event.toVariantMap();
+        Q_EMIT changed();
+    } else if (kind == QLatin1String("waiting_for_lock")) {
+        const QString msg = event.value(QStringLiteral("message")).toString();
+        m_waitReason = QStringLiteral("busy");
+        m_liveProgressMessage = msg.isEmpty()
+            ? QStringLiteral("Waiting for package manager lock to clear…")
+            : msg;
+        Q_EMIT changed();
+    } else if (kind == QLatin1String("warning")) {
+        m_liveProgressMessage = event.value(QStringLiteral("message")).toString();
+        Q_EMIT changed();
+    }
+}
+
+void UpdateStatus::handleIpcResponse(const QString &id, const QJsonObject &msg)
+{
+    const QString status = msg.value(QStringLiteral("status")).toString();
+    if (status == QLatin1String("ok")) {
+        const QJsonObject data = msg.value(QStringLiteral("data")).toObject();
+        if (data.contains(QStringLiteral("state")) && data.value(QStringLiteral("state")).isObject()) {
+            applyStateObject(data.value(QStringLiteral("state")).toObject());
+        } else if (data.contains(QStringLiteral("phase"))) {
+            applyStateObject(data);
+        }
+        if (data.contains(QStringLiteral("flatpakPending"))) {
+            m_flatpakPending = data.value(QStringLiteral("flatpakPending")).toArray().toVariantList();
+        }
+        if (data.contains(QStringLiteral("snapshot")) && data.value(QStringLiteral("snapshot")).isObject()) {
+            m_lastSnapshot = data.value(QStringLiteral("snapshot")).toObject().toVariantMap();
+        }
+        if (!id.isEmpty() && id == m_activeCheckId) {
+            m_activeCheckId.clear();
+            endCheck(QString());
+        } else {
+            Q_EMIT changed();
+        }
+        if (!id.isEmpty() && id == m_activeApplyId)
+            m_activeApplyId.clear();
+        if (!id.isEmpty() && id == m_activeRepairId)
+            m_activeRepairId.clear();
+        return;
+    }
+
+    if (status == QLatin1String("error")) {
+        const QJsonObject err = msg.value(QStringLiteral("error")).toObject();
+        m_errorCode = err.value(QStringLiteral("code")).toString();
+        m_errorDetail = err.value(QStringLiteral("message")).toString();
+        m_liveProgressMessage = m_errorDetail;
+        if (!id.isEmpty() && id == m_activeCheckId) {
+            m_activeCheckId.clear();
+            endCheck(QStringLiteral("failed"));
+        } else {
+            Q_EMIT changed();
+        }
+        if (!id.isEmpty() && id == m_activeApplyId)
+            m_activeApplyId.clear();
+        if (!id.isEmpty() && id == m_activeRepairId)
+            m_activeRepairId.clear();
+    }
+}
+
+void UpdateStatus::stopIpc()
+{
+    if (!m_ipcProcess)
+        return;
+    m_ipcProcess->disconnect(this);
+    if (m_ipcProcess->state() != QProcess::NotRunning) {
+        m_ipcProcess->closeWriteChannel();
+        if (!m_ipcProcess->waitForFinished(1000)) {
+            m_ipcProcess->terminate();
+            if (!m_ipcProcess->waitForFinished(500))
+                m_ipcProcess->kill();
+        }
+    }
+    m_ipcProcess->deleteLater();
+    m_ipcProcess = nullptr;
+    m_ipcBuffer.clear();
+}
+
 // The folder of the state file. A fresh 1.0 Beta had no /var/lib/raye-update
 // until the first check wrote it: a watch on a folder that does not exist
 // fails without a word, and the page stayed on "Check for updates" while
@@ -124,46 +375,65 @@ void UpdateStatus::checkRebootRequired()
     Q_EMIT changed();
 }
 
+void UpdateStatus::applyStateObject(const QJsonObject &o)
+{
+    const QString phaseFromObj = o.value(QStringLiteral("phase")).toString();
+    const QString v1State = o.value(QStringLiteral("state")).toString(phaseFromObj.isEmpty() ? QStringLiteral("idle") : phaseFromObj);
+    m_state = v1State;
+    m_phase = phaseFromObj.isEmpty() ? m_state : phaseFromObj;
+    m_pending = o.value(QStringLiteral("pending")).toArray().toVariantList();
+    m_storeApps = o.value(QStringLiteral("storeApps")).toArray().toVariantList();
+    m_count = o.contains(QStringLiteral("count"))
+        ? o.value(QStringLiteral("count")).toInt()
+        : o.value(QStringLiteral("updates")).toInt(m_pending.size());
+    m_reason = o.value(QStringLiteral("reason")).toString();
+    m_waitReason = o.value(QStringLiteral("waitReason")).toString();
+    m_checked = o.contains(QStringLiteral("lastCheck"))
+        ? qint64(o.value(QStringLiteral("lastCheck")).toDouble())
+        : qint64(o.value(QStringLiteral("checked")).toDouble());
+    m_pausedUntil = o.contains(QStringLiteral("pausedUntil"))
+        ? qint64(o.value(QStringLiteral("pausedUntil")).toDouble())
+        : qint64(o.value(QStringLiteral("paused_until")).toDouble());
+    m_packages.clear();
+    if (o.contains(QStringLiteral("packages"))) {
+        for (const QJsonValue &v : o.value(QStringLiteral("packages")).toArray())
+            m_packages.append(v.toString());
+    } else {
+        for (const QVariant &v : m_pending)
+            m_packages.append(v.toMap().value(QStringLiteral("name")).toString());
+    }
+    // a file without the key had every downloaded set wait for a restart
+    m_needsRestart = o.value(QStringLiteral("needsRestart")).toBool(m_state == QLatin1String("ready"));
+    m_installPercent = qBound(0, o.value(QStringLiteral("installPercent")).toInt(), 100);
+    m_downloadedBytes = qint64(o.value(QStringLiteral("downloadedBytes")).toDouble());
+    m_totalBytes = qint64(o.value(QStringLiteral("totalBytes")).toDouble());
+    m_checkPercent = qBound(0, o.value(QStringLiteral("checkPercent")).toInt(), 100);
+    m_bytesPerSecond = std::max<qint64>(0, qint64(o.value(QStringLiteral("bytesPerSecond")).toDouble()));
+    m_secondsLeft = std::max<qint64>(0, qint64(o.value(QStringLiteral("secondsLeft")).toDouble()));
+    m_firmware = o.value(QStringLiteral("firmware")).toArray().toVariantList();
+    m_lastInstall = o.value(QStringLiteral("lastInstall")).toObject().toVariantMap();
+    m_installedPackages.clear();
+    for (const QJsonValue &v : o.value(QStringLiteral("lastInstall")).toObject().value(QStringLiteral("packages")).toArray())
+        m_installedPackages.append(v.toString());
+    m_errorCode = o.value(QStringLiteral("error")).toObject().value(QStringLiteral("code")).toString();
+    m_errorDetail = o.value(QStringLiteral("error")).toObject().value(QStringLiteral("detail")).toString();
+    m_armedThen = o.value(QStringLiteral("armed")).toObject().value(QStringLiteral("then")).toString();
+    m_armedAfterInstall = o.value(QStringLiteral("armed")).toObject().value(QStringLiteral("afterInstall")).toBool();
+    m_checkedEverything = o.value(QStringLiteral("checkedEverything")).toBool(true);
+    m_brokenSources = o.value(QStringLiteral("brokenSources")).toArray().toVariantList();
+    const QJsonObject hours = o.value(QStringLiteral("activeHours")).toObject();
+    m_activeStart = hours.value(QStringLiteral("start")).toInt(8);
+    m_activeEnd = hours.value(QStringLiteral("end")).toInt(17);
+    m_autoRestart = o.value(QStringLiteral("autoRestart")).toBool();
+}
+
 void UpdateStatus::reload()
 {
     reloadChannel();   // a check follows every change of channel
     QFile f(m_path);
     if (f.open(QIODevice::ReadOnly)) {
         const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
-        m_state = o.value(QStringLiteral("state")).toString(QStringLiteral("idle"));
-        m_count = o.value(QStringLiteral("updates")).toInt();
-        m_reason = o.value(QStringLiteral("reason")).toString();
-        m_waitReason = o.value(QStringLiteral("waitReason")).toString();
-        m_checked = qint64(o.value(QStringLiteral("checked")).toDouble());
-        m_pausedUntil = qint64(o.value(QStringLiteral("paused_until")).toDouble());
-        m_packages.clear();
-        for (const QJsonValue &v : o.value(QStringLiteral("packages")).toArray())
-            m_packages.append(v.toString());
-        m_phase = o.value(QStringLiteral("phase")).toString(m_state);
-        // a file without the key had every downloaded set wait for a restart
-        m_needsRestart = o.value(QStringLiteral("needsRestart")).toBool(m_state == QLatin1String("ready"));
-        m_installPercent = qBound(0, o.value(QStringLiteral("installPercent")).toInt(), 100);
-        m_downloadedBytes = qint64(o.value(QStringLiteral("downloadedBytes")).toDouble());
-        m_totalBytes = qint64(o.value(QStringLiteral("totalBytes")).toDouble());
-        m_checkPercent = qBound(0, o.value(QStringLiteral("checkPercent")).toInt(), 100);
-        m_bytesPerSecond = std::max<qint64>(0, qint64(o.value(QStringLiteral("bytesPerSecond")).toDouble()));
-        m_secondsLeft = std::max<qint64>(0, qint64(o.value(QStringLiteral("secondsLeft")).toDouble()));
-        m_pending = o.value(QStringLiteral("pending")).toArray().toVariantList();
-        m_firmware = o.value(QStringLiteral("firmware")).toArray().toVariantList();
-        m_lastInstall = o.value(QStringLiteral("lastInstall")).toObject().toVariantMap();
-        m_installedPackages.clear();
-        for (const QJsonValue &v : o.value(QStringLiteral("lastInstall")).toObject().value(QStringLiteral("packages")).toArray())
-            m_installedPackages.append(v.toString());
-        m_errorCode = o.value(QStringLiteral("error")).toObject().value(QStringLiteral("code")).toString();
-        m_errorDetail = o.value(QStringLiteral("error")).toObject().value(QStringLiteral("detail")).toString();
-        m_armedThen = o.value(QStringLiteral("armed")).toObject().value(QStringLiteral("then")).toString();
-        m_armedAfterInstall = o.value(QStringLiteral("armed")).toObject().value(QStringLiteral("afterInstall")).toBool();
-        m_checkedEverything = o.value(QStringLiteral("checkedEverything")).toBool(true);
-        m_brokenSources = o.value(QStringLiteral("brokenSources")).toArray().toVariantList();
-        const QJsonObject hours = o.value(QStringLiteral("activeHours")).toObject();
-        m_activeStart = hours.value(QStringLiteral("start")).toInt(8);
-        m_activeEnd = hours.value(QStringLiteral("end")).toInt(17);
-        m_autoRestart = o.value(QStringLiteral("autoRestart")).toBool();
+        applyStateObject(o);
         if (!m_watcher.files().contains(m_path))
             m_watcher.addPath(m_path);
     }
@@ -274,6 +544,16 @@ void UpdateStatus::checkNow()
     m_checkPoll.start();
     m_checkStart.start(m_checkStartTimeout);
     Q_EMIT changed();
+
+    // Prefer Raye 3.0 NDJSON IPC (`raye-update-rs serve`) when available;
+    // fall back transparently to legacy `raye-update check-now`.
+    if (sendIpcRequest(QStringLiteral("check"),
+                       {{QStringLiteral("includeFlatpak"), true},
+                        {QStringLiteral("includeFirmware"), true},
+                        {QStringLiteral("userRequested"), true}})) {
+        return;
+    }
+
     // through pkexec like the rest: no password for the people who run this
     // computer, and anyone else may take their time to type one. Started
     // as a child, not detached, so a refusal comes back to the page.
@@ -331,9 +611,33 @@ void UpdateStatus::endCheck(const QString &problem)
 
 void UpdateStatus::installNow()
 {
+    if (sendIpcRequest(QStringLiteral("apply"),
+                       {{QStringLiteral("mode"), QStringLiteral("live")},
+                        {QStringLiteral("includeFlatpak"), false},
+                        {QStringLiteral("userRequested"), true}})) {
+        return;
+    }
     // the install runs in a unit of its own: closing Settings or signing out
     // never cuts dpkg
     runTool({QStringLiteral("install-now")});
+}
+
+void UpdateStatus::installNowWithFlatpak()
+{
+    if (sendIpcRequest(QStringLiteral("apply"),
+                       {{QStringLiteral("mode"), QStringLiteral("live")},
+                        {QStringLiteral("includeFlatpak"), true},
+                        {QStringLiteral("userRequested"), true}})) {
+        return;
+    }
+    runTool({QStringLiteral("install-now")});
+}
+
+void UpdateStatus::repair()
+{
+    if (sendIpcRequest(QStringLiteral("repair")))
+        return;
+    runTool({QStringLiteral("check-now")});
 }
 
 void UpdateStatus::setRebootRequiredPath(const QString &path)
@@ -346,7 +650,6 @@ void UpdateStatus::setRebootRequiredPath(const QString &path)
     m_watcher.addPath(QFileInfo(path).absolutePath());
     reload();
 }
-
 void UpdateStatus::restartAndInstall()
 {
     if (m_restarting)

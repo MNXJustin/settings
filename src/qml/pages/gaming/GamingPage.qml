@@ -18,6 +18,7 @@ PageScaffold {
     Component.onCompleted: if (sys) sys.refresh()
 
     GameModeSettings { id: gameMode }
+    StretchSettings { id: stretch }
 
     Expander {
         id: modeExpander
@@ -104,6 +105,98 @@ PageScaffold {
         enabled: page.sys !== null
         checked: page.sys !== null && page.sys.mangohud
         onCheckedChanged: if (page.sys && checked !== page.sys.mangohud) page.sys.mangohud = checked
+    }
+
+    Expander {
+        Layout.fillWidth: true
+        visible: stretch.installed
+        searchId: "stretched-resolution"
+        iconName: "org.raye.settings-display"
+        iconFallback: "video-display"
+        title: i18nc("@title", "Stretched resolution")
+        description: i18nc("@info", "Play a game at a lower resolution stretched to your screen, smooth instead of pixelated, with the mouse pointer stretched too. In Steam, set the game's launch options to the line below.")
+
+        headerContent: [
+            ToggleSwitch {
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                text: i18nc("@title", "Stretched resolution")
+                checked: stretch.enabled
+                onToggled: stretch.enabled = checked
+            }
+        ]
+
+        ExpanderRow {
+            enabled: stretch.enabled
+            title: i18nc("@label", "Game resolution")
+            Row {
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                spacing: Theme.s2
+                TextField {
+                    id: stretchWidth
+                    width: 90
+                    clearButtonEnabled: false
+                    text: stretch.width
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    maximumLength: 5
+                    Accessible.name: i18nc("@label", "Width in pixels")
+                    onEditingFinished: if (!stretch.setSize(parseInt(text), stretch.height)) text = stretch.width
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "×"
+                    font: Theme.body
+                    color: Theme.text
+                    Accessible.ignored: true
+                }
+                TextField {
+                    id: stretchHeight
+                    width: 90
+                    clearButtonEnabled: false
+                    text: stretch.height
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    maximumLength: 5
+                    Accessible.name: i18nc("@label", "Height in pixels")
+                    onEditingFinished: if (!stretch.setSize(stretch.width, parseInt(text))) text = stretch.height
+                }
+            }
+        }
+        ExpanderRow {
+            enabled: stretch.enabled
+            title: i18nc("@label", "Fill the screen")
+            ComboBox {
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                readonly property var values: ["stretch", "fit"]
+                model: [i18nc("@item:inlistbox", "Stretch to the whole screen"),
+                        i18nc("@item:inlistbox", "Keep the shape, with black bars")]
+                currentIndex: Math.max(0, values.indexOf(stretch.scaling))
+                Accessible.name: i18nc("@label", "Fill the screen")
+                onActivated: (index) => stretch.scaling = values[index]
+            }
+        }
+        ExpanderRow {
+            enabled: stretch.enabled
+            title: i18nc("@label", "Scaling")
+            description: i18nc("@info", "Smooth blends the pixels, Sharp keeps them square, FSR sharpens as it scales")
+            ComboBox {
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                readonly property var values: ["smooth", "sharp", "fsr"]
+                model: [i18nc("@item:inlistbox scaling filter", "Smooth"),
+                        i18nc("@item:inlistbox scaling filter", "Sharp pixels"),
+                        i18nc("@item:inlistbox scaling filter", "AMD FSR")]
+                currentIndex: Math.max(0, values.indexOf(stretch.filter))
+                Accessible.name: i18nc("@label", "Scaling")
+                onActivated: (index) => stretch.filter = values[index]
+            }
+        }
+        ExpanderRow {
+            title: stretch.launchOption
+            description: i18nc("@info", "Steam › the game › Properties › Launch options. Put a resolution first to give one game its own: raye-stretch 1440x1080 %command%")
+            Button {
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                text: i18nc("@action:button", "Copy")
+                onClicked: stretch.copyLaunchOption()
+            }
+        }
     }
 
     SectionHeader {

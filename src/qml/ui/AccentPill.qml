@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The small vertical accent bar that marks the chosen item of a list
-// or of the navigation pane, with its gradient and glow.
+// or of the navigation pane, with its gradient and glow. In the Windows
+// 10 look it is a square bar of plain accent, without the glow.
 import QtQuick
 
 Item {
@@ -13,14 +14,15 @@ Item {
     Glow {
         radius: width / 2
         spread: 6
-        visible: Theme.night
+        visible: Theme.night && !Theme.windows10
     }
     Rectangle {
+        objectName: "pillFill"
         anchors.fill: parent
-        radius: width / 2
+        radius: Theme.windows10 ? 0 : width / 2
         gradient: Gradient {
             GradientStop { position: 0; color: Theme.accent }
-            GradientStop { position: 1; color: Theme.accentGlowEnd }
+            GradientStop { position: 1; color: Theme.windows10 ? Theme.accent : Theme.accentGlowEnd }
         }
     }
 }

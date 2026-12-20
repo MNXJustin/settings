@@ -50,6 +50,26 @@ PageScaffold {
                                    : state_ === "checking" ? U.checkProgress(page.status) : U.downloadProgress(page.status)
     // downloaded updates that install without a restart
     readonly property int liveCount: status ? status.pending.filter(p => !U.needsRestart(p)).length : 0
+    // Raye 3.0 Rust updater (`raye-update-rs serve`) IPC properties; degrade cleanly when absent
+    readonly property bool rustIpc: Boolean(status && status.rustIpcAvailable)
+    readonly property string liveMessage: status && status.liveProgressMessage ? status.liveProgressMessage : ""
+    readonly property var storeAppsList: status && status.storeApps ? status.storeApps : []
+    readonly property var flatpakList: status && status.flatpakPending ? status.flatpakPending : []
+    readonly property var snapshotInfo: status && status.lastSnapshot ? status.lastSnapshot : ({})
+    readonly property string snapshotText: {
+        if (!snapshotInfo)
+            return ""
+        const pre = snapshotInfo.preId ? String(snapshotInfo.preId) : ""
+        const post = snapshotInfo.postId ? String(snapshotInfo.postId) : ""
+        const single = snapshotInfo.snapshotId ? String(snapshotInfo.snapshotId) : ""
+        if (pre !== "" && post !== "")
+            return i18nc("@info %1 and %2 snapshot IDs", "Restore points #%1 → #%2 saved", pre, post)
+        if (single !== "")
+            return i18nc("@info %1 snapshot ID", "Restore point #%1 created", single)
+        if (pre !== "")
+            return i18nc("@info %1 snapshot ID", "Restore point #%1 created", pre)
+        return ""
+    }
     UpdateNoticeText { id: notice; notice: U.sourceNotice(page.status) }
 
     // the rows the page saw install in use: they keep their check mark
@@ -105,6 +125,11 @@ PageScaffold {
                                ? i18nc("@info %1 is a package name", "%1 couldn't be installed. We'll try again later.", page.status.errorDetail)
                                : i18nc("@info", "Updates couldn't be installed. We'll try again later.")
         case "firmware-failed": return i18nc("@info", "A firmware update couldn't be installed.")
+        case "elevation_denied": return i18nc("@info", "Updates need root access. Type the password of a sudo user to install them.")
+        case "elevation_unavailable": return i18nc("@info", "Raye Update can't ask for root access here. Sign in as a sudo user and try again.")
+        case "lock_busy": return i18nc("@info", "Another package operation is still running. Try again in a moment.")
+        case "rollback_unavailable": return i18nc("@info", "No pre-update restore point is available to roll back to.")
+        case "rollback_failed": return i18nc("@info", "Couldn't prepare the system rollback. Your current system was not changed.")
         case "check-no-start":
         case "check-failed": return i18nc("@info", "We couldn't start checking for updates. Try again in a moment.")
         default: return i18nc("@info", "Something went wrong. We'll try again later.")
@@ -265,7 +290,7 @@ PageScaffold {
                     color: page.state_ === "error" ? Theme.critical : Theme.textSecondary
                     text: {
                         switch (page.state_) {
-                        case "paused": return i18nc("@info %1 is a date", "Until %1. Security fixes still install.",
+                        case "paused": return i18nc("@info %1 is a date", "Until %1. Nothing is downloaded or installed until then.",
                                                     new Date(page.status.pausedUntil * 1000).toLocaleDateString(Qt.locale(), Locale.LongFormat))
                         case "armed": return i18nc("@info", "Save your work. The updates install while your PC restarts.")
                         case "restarting": return i18nc("@info", "Updates are installing now. Your PC restarts as soon as they finish. Save your work.")
@@ -303,6 +328,28 @@ PageScaffold {
                     font: Theme.body
                     color: Theme.textSecondary
                     text: notice.text
+                }
+                // live NDJSON progress line from raye-update-rs during check/apply/repair
+                Text {
+                    id: liveProgressText
+                    objectName: "liveProgressText"
+                    Layout.fillWidth: true
+                    visible: page.liveMessage !== "" && (page.busy || page.state_ === "repairing")
+                    elide: Text.ElideRight
+                    font: Theme.caption
+                    color: Theme.textSecondary
+                    text: page.liveMessage
+                }
+                // Btrfs/Snapper restore point indicator when snapshots are recorded
+                Text {
+                    id: snapshotCaption
+                    objectName: "snapshotCaption"
+                    Layout.fillWidth: true
+                    visible: page.snapshotText !== "" && (page.busy || page.state_ === "uptodate" || page.state_ === "restart")
+                    elide: Text.ElideRight
+                    font: Theme.caption
+                    color: Theme.textSecondary
+                    text: page.snapshotText
                 }
                 ProgressBar {
                     Layout.fillWidth: true
@@ -342,6 +389,13 @@ PageScaffold {
                     accent: true
                     text: i18nc("@action:button", "Resume updates")
                     onClicked: page.status.resume()
+                }
+                Button {
+                    objectName: "repairUpdatesButton"
+                    visible: page.state_ === "error" && page.rustIpc
+                    enabled: page.status !== null && !page.busy
+                    text: i18nc("@action:button", "Repair updates")
+                    onClicked: page.status.repair()
                 }
                 Button {
                     // as on Windows, no button while it checks or downloads
@@ -414,6 +468,74 @@ PageScaffold {
         ExpanderRow {
             visible: page.otherRows.length > 60
             title: i18nc("@info", "And %1 more", page.otherRows.length - 60)
+        }
+    }
+
+    // Store-managed app updates handed off in state.json / raye-update-rs
+    Expander {
+        id: storeAppsGroup
+        objectName: "storeAppUpdates"
+        visible: page.storeAppsList.length > 0 && page.state_ !== "paused"
+        expanded: false
+        iconName: "org.raye.settings-apps"
+        iconFallback: "system-software-install"
+        title: i18ncp("@title", "One app update in Raye Store", "%1 app updates in Raye Store", page.storeAppsList.length)
+        description: i18nc("@info", "Managed and installed by Raye Store")
+
+        Repeater {
+            model: page.storeAppsList.slice(0, 60)
+            delegate: ExpanderRow {
+                required property var modelData
+                title: modelData.name || ""
+                description: modelData.from && modelData.from !== ""
+                             ? i18nc("@info %1 and %2 versions", "Raye Store · %1 → %2", modelData.from, modelData.to || "")
+                             : i18nc("@info %1 version", "Raye Store · %1", modelData.to || "")
+            }
+        }
+        ExpanderRow {
+            visible: page.storeAppsList.length > 60
+            title: i18nc("@info", "And %1 more", page.storeAppsList.length - 60)
+        }
+    }
+
+    // Flatpak updates reported by raye-update-rs check (strictly opt-in for apply)
+    Expander {
+        id: flatpakGroup
+        objectName: "flatpakUpdates"
+        visible: page.flatpakList.length > 0 && page.state_ !== "paused"
+        expanded: false
+        iconName: "org.raye.settings-apps"
+        iconFallback: "system-software-update"
+        title: i18ncp("@title", "One Flatpak update available", "%1 Flatpak updates available", page.flatpakList.length)
+        description: i18nc("@info", "Optional — Raye Store handles app updates unless you include them here")
+
+        Repeater {
+            model: page.flatpakList.slice(0, 60)
+            delegate: ExpanderRow {
+                required property var modelData
+                title: modelData.name && modelData.name !== "" ? modelData.name : (modelData.appId || "")
+                description: {
+                    const ver = modelData.version && modelData.version !== "" ? modelData.version : (modelData.branch || "")
+                    const size = modelData.downloadBytes > 0 ? " · " + page.sizeText(modelData.downloadBytes) : ""
+                    return i18nc("@info %1 origin, %2 version, %3 optional size", "%1 · %2%3",
+                                 modelData.origin || "flathub", ver, size)
+                }
+            }
+        }
+        ExpanderRow {
+            visible: page.flatpakList.length > 60
+            title: i18nc("@info", "And %1 more", page.flatpakList.length - 60)
+        }
+        ExpanderRow {
+            visible: page.rustIpc
+            title: i18nc("@info", "Include Flatpak updates now")
+            description: i18nc("@info", "Installs live system updates together with the Flatpak updates listed above.")
+            Button {
+                objectName: "installWithFlatpakButton"
+                enabled: page.status !== null && !page.busy
+                text: i18nc("@action:button", "Install with Flatpak")
+                onClicked: page.status.installNowWithFlatpak()
+            }
         }
     }
 
@@ -518,7 +640,7 @@ PageScaffold {
         title: i18nc("@title", "Pause updates")
         description: page.state_ === "paused"
                      ? i18nc("@info %1 is a date", "Paused until %1", new Date(page.status.pausedUntil * 1000).toLocaleDateString(Qt.locale(), Locale.ShortFormat))
-                     : i18nc("@info", "Nothing is checked or downloaded while paused. Security fixes still install.")
+                     : i18nc("@info", "Nothing is checked, downloaded or installed while paused.")
         enabled: page.status !== null && page.state_ !== "paused"
         model: [i18nc("@item", "Pause for 1 week"), i18nc("@item", "Pause for 2 weeks"), i18nc("@item", "Pause for 3 weeks"),
                 i18nc("@item", "Pause for 4 weeks"), i18nc("@item", "Pause for 5 weeks")]

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A category tile of the launch screen: a 40 px glyph, the name and a
 // one-line summary ("Display, sound, notifications, power"). On hover
-// it lifts by 2 px; pressed, it gives a little.
+// it lifts by 2 px; pressed, it gives a little. In the Windows 10 look
+// it is flat: nothing drawn at rest, a plain outline under the pointer,
+// a soft fill when pressed, and it neither lifts nor shrinks.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
@@ -37,27 +39,33 @@ T.AbstractButton {
     Keys.onEnterPressed: tile.clicked()
     onClicked: if (target !== "") Router.navigate(target)
 
-    scale: showPressed ? 0.98 : 1
+    // drawn flat (Theme.windows10)
+    readonly property bool flat: Theme.windows10
+
+    scale: showPressed && !flat ? 0.98 : 1
     Behavior on scale { NumberAnimation { duration: Theme.durationFaster } }
     transform: Translate {
-        y: tile.showHover && !tile.showPressed ? -2 : 0
+        y: tile.showHover && !tile.showPressed && !tile.flat ? -2 : 0
         Behavior on y { NumberAnimation { duration: Theme.durationFast; easing.type: Theme.easingFast } }
     }
 
     background: Item {
         Glow {
-            visible: tile.showHover
+            visible: tile.showHover && !tile.flat
             radius: Theme.radiusOverlay
             spread: 14
             offsetY: 4
             color: Qt.alpha(Theme.shadow, Theme.night ? 0.35 : 0.12)
         }
         Rectangle {
+            objectName: "tileFill"
             anchors.fill: parent
             radius: Theme.radiusOverlay
-            color: tile.showPressed ? Theme.cardPressed : tile.showHover ? Theme.cardHover : Theme.card
-            border.width: 1
-            border.color: tile.showHover ? Qt.alpha(Theme.accent, Theme.night ? 0.55 : 0.4) : Theme.cardBorder
+            color: tile.flat ? (tile.showPressed ? Theme.subtlePressed : "transparent")
+                 : tile.showPressed ? Theme.cardPressed : tile.showHover ? Theme.cardHover : Theme.card
+            border.width: tile.flat ? 2 : 1
+            border.color: tile.flat ? (tile.showHover ? Theme.textTertiary : "transparent")
+                        : tile.showHover ? Qt.alpha(Theme.accent, Theme.night ? 0.55 : 0.4) : Theme.cardBorder
             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
             Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
         }
