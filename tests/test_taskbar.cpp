@@ -509,7 +509,9 @@ private Q_SLOTS:
         taskbar.setTaskView(false);
         taskbar.setAlignment(QStringLiteral("left"));
         taskbar.setCombine(QStringLiteral("never"));
+        QVERIFY(!taskbar.batteryPercent());
         taskbar.setBadges(false);
+        taskbar.setBatteryPercent(true);
         taskbar.setFlashing(false);
         taskbar.setShowDesktopCorner(false);
         taskbar.setSearch(QStringLiteral("nonsense"));
@@ -528,6 +530,8 @@ private Q_SLOTS:
         QCOMPARE(taskbar.search(), QStringLiteral("iconlabel"));
         QCOMPARE(taskbar.alignment(), QStringLiteral("left"));
         QVERIFY(!taskbar.badges());
+        QVERIFY(taskbar.batteryPercent());
+        QCOMPARE(g.readEntry("BatteryPercent"), QStringLiteral("true"));
 
         // auto-hide stays a panel setting
         taskbar.setAutoHide(true);
