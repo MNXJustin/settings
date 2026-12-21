@@ -45,6 +45,39 @@ private Q_SLOTS:
         QCOMPARE(list.at(1).device, QStringLiteral("/dev/input/js1"));
     }
 
+    // A pointer with absolute axes gets a jsN node from the kernel as well
+    // (a VM's tablet, some receivers): a mouse, not a controller. One that
+    // also has a gamepad's buttons is a controller all the same, and a
+    // device with axes only (pedals) stays.
+    void pointersAreNotControllers()
+    {
+        const QList<Controller> list = GameControllers::parse(R"(I: Bus=0003 Vendor=0627 Product=0001 Version=0001
+N: Name="QEMU QEMU USB Tablet"
+H: Handlers=mouse1 event3 js0
+B: EV=1f
+B: KEY=70000 0 0 0 0
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="spice vdagent tablet"
+H: Handlers=mouse2 event5 js1
+B: KEY=1f0000 0 0 0 0
+
+I: Bus=0003 Vendor=28de Product=1142 Version=0111
+N: Name="Pad with a trackpad"
+H: Handlers=mouse3 event6 js2
+B: KEY=7fdb000000030000 0 0 0 0
+
+I: Bus=0003 Vendor=046d Product=c294 Version=0111
+N: Name="Pedals"
+H: Handlers=event7 js3
+B: ABS=7
+)");
+        QStringList names;
+        for (const Controller &c : list)
+            names << c.name;
+        QCOMPARE(names, QStringList({QStringLiteral("Pad with a trackpad"), QStringLiteral("Pedals")}));
+    }
+
     void modelFollowsTheFile()
     {
         QTemporaryDir dir;
