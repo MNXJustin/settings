@@ -7300,8 +7300,8 @@ msgid "Save your work. The updates install while your PC restarts."
 msgstr "Збережіть роботу. Оновлення встановляться під час перезавантаження ПК."
 
 msgctxt "@info"
-msgid "Updates are downloaded. They install when you restart."
-msgstr "Оновлення завантажено. Вони встановляться після перезавантаження."
+msgid "Updates are downloaded. Choose Restart now to install them."
+msgstr "Оновлення завантажено. Натисніть «Перезавантажити зараз», щоб установити їх."
 
 msgctxt "@info"
 msgid "Some updates were installed and need a restart to finish."

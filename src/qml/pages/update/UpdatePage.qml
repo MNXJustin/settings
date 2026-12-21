@@ -295,7 +295,7 @@ PageScaffold {
                         case "armed": return i18nc("@info", "Save your work. The updates install while your PC restarts.")
                         case "restarting": return i18nc("@info", "Updates are installing now. Your PC restarts as soon as they finish. Save your work.")
                         case "restart": return page.status.state === "ready" || page.updateCount > 0
-                                               ? i18nc("@info", "Updates are downloaded. They install when you restart.")
+                                               ? i18nc("@info", "Updates are downloaded. Choose Restart now to install them.")
                                                : i18nc("@info", "Some updates were installed and need a restart to finish.")
                         case "downloading": return page.downloadText()
                         case "installing": return U.restartAfter(page.status)

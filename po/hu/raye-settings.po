@@ -7243,8 +7243,8 @@ msgid "Save your work. The updates install while your PC restarts."
 msgstr "Mentse a munkáját. A frissítések a számítógép újraindulása közben telepítődnek."
 
 msgctxt "@info"
-msgid "Updates are downloaded. They install when you restart."
-msgstr "A frissítések letöltődtek. Az újraindításkor települnek."
+msgid "Updates are downloaded. Choose Restart now to install them."
+msgstr "A frissítések letöltődtek. A telepítésükhöz válassza az „Újraindítás most” lehetőséget."
 
 msgctxt "@info"
 msgid "Some updates were installed and need a restart to finish."

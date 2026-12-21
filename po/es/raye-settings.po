@@ -7257,8 +7257,8 @@ msgid "Save your work. The updates install while your PC restarts."
 msgstr "Guarda tu trabajo. Las actualizaciones se instalan mientras se reinicia el PC."
 
 msgctxt "@info"
-msgid "Updates are downloaded. They install when you restart."
-msgstr "Las actualizaciones están descargadas. Se instalan al reiniciar."
+msgid "Updates are downloaded. Choose Restart now to install them."
+msgstr "Las actualizaciones están descargadas. Elige Reiniciar ahora para instalarlas."
 
 msgctxt "@info"
 msgid "Some updates were installed and need a restart to finish."
