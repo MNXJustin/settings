@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Who is signed in: the picture, the name, and the Raye account's email
 // (or the kind of local account). On the launch screen ("hero") it is the
-// big 72 px picture with a "Manage your account" link, to the account's
-// website when signed in to a Raye account, else to Your info; at the top
+// big 72 px picture, with a "Manage your account" link to Your info unless
+// a Raye account is signed in (its card has the link); at the top
 // of the navigation pane ("pane") a 56 px picture and the whole block
 // opens Your info; in the narrow pane ("icon") only the picture.
 import QtQuick
@@ -76,31 +76,43 @@ T.AbstractButton {
                 horizontalAlignment: Text.AlignLeft
                 Accessible.ignored: true
             }
-            Row {
+            GridLayout {
+                id: details
                 Layout.fillWidth: true
-                spacing: Theme.s2
+                // one line when it fits, else the link goes under
+                readonly property bool oneLine: !manage.visible
+                    || second.implicitWidth + dot.implicitWidth + manage.implicitWidth + 2 * columnSpacing <= width
+                columns: oneLine ? 3 : 1
+                columnSpacing: Theme.s2
+                rowSpacing: 0
                 Text {
-                    anchors.verticalCenter: parent.verticalCenter
+                    id: second
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Math.ceil(implicitWidth)
                     text: card.secondLine
                     font: Theme.caption
                     color: Theme.textSecondary
+                    elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignLeft
                     Accessible.ignored: true
                 }
                 Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: card.mode === "hero"
+                    id: dot
+                    visible: manage.visible && details.oneLine
                     text: "·"
                     font: Theme.caption
                     color: Theme.textSecondary
                     Accessible.ignored: true
                 }
                 HyperlinkButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: card.mode === "hero"
+                    id: manage
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Math.ceil(implicitWidth)
+                    // signed in, the Raye account card has this link
+                    visible: card.mode === "hero" && !AccountIdentity.signedIn
                     font: Theme.captionStrong
                     text: i18nc("@action:button opens Accounts > Your info", "Manage your account")
-                    onClicked: AccountIdentity.signedIn ? Qt.openUrlExternally(AccountIdentity.manageUrl)
-                                                        : Router.navigate(card.target)
+                    onClicked: Router.navigate(card.target)
                 }
             }
         }

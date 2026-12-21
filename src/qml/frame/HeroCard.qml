@@ -118,6 +118,7 @@ T.AbstractButton {
             }
             Row {
                 id: extraRow
+                Layout.fillWidth: true
                 Layout.topMargin: children.length > 0 ? Theme.s1 : 0
                 spacing: Theme.s3
                 visible: children.length > 0

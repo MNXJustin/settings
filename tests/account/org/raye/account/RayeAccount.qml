@@ -7,6 +7,11 @@ import QtQuick
 QtObject {
     property bool loaded: true
     property bool signedIn: false
+    property string displayName: ""
+    property string email: ""
+    property url picture
+    property string profileMode: ""
+    property url manageUrl: "https://account.example.org"
     property string error: ""
     property string stage: ""
     property bool devicesLoading: false
@@ -15,6 +20,7 @@ QtObject {
 
     signal actionFailed(string action, string code)
 
+    function refresh() {}
     function loadDevices() {
         deviceCalls++
         if (!signedIn)
