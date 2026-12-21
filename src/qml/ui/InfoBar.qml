@@ -23,8 +23,14 @@ Item {
     property bool closable: true
     property bool open: true
     default property alias actions: actionRow.data
+    // the close button hides the bar without writing `open`, which the
+    // page binds to what went wrong: the next problem shows again
+    property bool dismissed: false
+    readonly property bool shown: open && !dismissed
 
     signal closed()
+
+    onOpenChanged: dismissed = false
 
     readonly property string _status: severity === "success" ? "success"
                                     : severity === "warning" ? "caution"
@@ -36,8 +42,8 @@ Item {
 
     Layout.fillWidth: true
     implicitWidth: 480
-    implicitHeight: open ? content.implicitHeight + 2 * Theme.s4 : 0
-    visible: open || height > 0
+    implicitHeight: shown ? content.implicitHeight + 2 * Theme.s4 : 0
+    visible: shown || height > 0
     clip: true
     Behavior on implicitHeight { NumberAnimation { duration: Theme.durationNormal; easing.type: Theme.easingEnter } }
 
@@ -126,7 +132,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: i18nc("@action:button close the message", "Close")
             onClicked: {
-                bar.open = false
+                bar.dismissed = true
                 bar.closed()
             }
             background: Item {

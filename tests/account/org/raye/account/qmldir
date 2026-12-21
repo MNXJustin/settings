@@ -1,0 +1,2 @@
+module org.raye.account
+singleton RayeAccount 1.0 RayeAccount.qml
