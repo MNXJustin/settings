@@ -21,7 +21,10 @@ ContentDialog {
                                hourBox.currentIndex, minuteBox.currentIndex, 0))
     }
 
-    readonly property int firstYear: 2020
+    readonly property int firstYear: 2000
+    readonly property int lastYear: 2050
+    // before Raye existed: websites' certificates are not valid yet
+    readonly property bool oldDate: yearBox.currentIndex + firstYear < 2026
 
     function daysIn(year, month) {
         return new Date(year, month + 1, 0).getDate()
@@ -77,7 +80,7 @@ ContentDialog {
         }
         ComboBox {
             id: yearBox
-            model: dialog.numbers(dialog.firstYear, dialog.firstYear + 30, 0)
+            model: dialog.numbers(dialog.firstYear, dialog.lastYear, 0)
             Accessible.name: i18n("Year") + ", " + displayText
         }
     }
@@ -107,5 +110,15 @@ ContentDialog {
             model: dialog.numbers(0, 59, 2)
             Accessible.name: i18n("Minute") + ", " + displayText
         }
+    }
+
+    Text {
+        Layout.fillWidth: true
+        Layout.topMargin: Theme.s3
+        visible: dialog.oldDate
+        text: i18n("With a date in the past, websites and updates may stop working.")
+        font: Theme.caption
+        color: Theme.textSecondary
+        wrapMode: Text.Wrap
     }
 }
