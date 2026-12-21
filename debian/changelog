@@ -1,3 +1,16 @@
+raye-settings (2.0.20) resolute; urgency=medium
+
+  * Raye 4.0: the top of the home page keeps its text in place, and offers
+    "Manage your account" once.
+  * A closed message no longer hides the next one.
+  * Mice and tablets are not listed as game controllers.
+  * Raye Update says how downloaded updates install.
+  * A switch for touchpad acceleration.
+  * A switch for the battery percentage on the taskbar.
+  * More German, Ukrainian and Russian.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Mon, 21 Dec 2026 22:39:22 +0000
+
 raye-settings (2.0.19) resolute; urgency=medium
 
   * Raye 3.0: custom resolutions and refresh rates work on Hyprland too.
