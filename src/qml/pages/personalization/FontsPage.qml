@@ -53,7 +53,7 @@ Item {
         Rectangle {
             id: dropZone
             Layout.fillWidth: true
-            implicitHeight: 132
+            implicitHeight: Math.max(132, dropTexts.implicitHeight + 2 * Theme.s5)
             radius: Theme.radiusControl
             color: drop.containsDrag ? Theme.subtleSelected : Theme.card
             border.width: drop.containsDrag ? 2 : 1
@@ -76,16 +76,22 @@ Item {
                 }
             }
             ColumnLayout {
+                id: dropTexts
                 anchors.centerIn: parent
+                width: parent.width - 2 * Theme.s5
                 spacing: Theme.s3
                 Text {
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
                     text: i18nc("@info", "Drag and drop to install")
                     font: Theme.subtitle
                     color: Theme.text
                 }
                 Text {
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
                     text: i18nc("@info", "Drag font files from Files or your desktop and drop them here to install fonts on your PC.")
                     font: Theme.caption
                     color: Theme.textSecondary
@@ -105,7 +111,9 @@ Item {
             Layout.bottomMargin: Theme.s3
             spacing: Theme.s3
             TextField {
-                Layout.preferredWidth: 300
+                Layout.fillWidth: true
+                Layout.minimumWidth: 160
+                Layout.maximumWidth: 300
                 placeholderText: i18nc("@info:placeholder", "Search fonts")
                 Accessible.name: i18nc("@info:placeholder", "Search fonts")
                 property string searchId: "search-fonts"

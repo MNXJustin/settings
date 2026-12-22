@@ -24,10 +24,16 @@ T.AbstractButton {
     // controls end where the header's do, before its chevron
     readonly property real controlRight: Theme.cardPadding + Theme.actionIconSize + Theme.cardActionGap
 
+    // too narrow for the title beside the control: the control goes under it
+    readonly property bool stacked: trailing.implicitWidth > 0
+                                    && width - Theme.cardTextLeft - controlRight - trailing.implicitWidth
+                                       - Theme.cardHeaderGap < 160
+
     Layout.fillWidth: true
     implicitWidth: 480
     implicitHeight: Math.max(Theme.expanderRowHeight,
-                             Math.max(texts.implicitHeight, trailing.implicitHeight) + 2 * Theme.s4)
+                             (stacked ? texts.implicitHeight + Theme.s3 + trailing.implicitHeight
+                                      : Math.max(texts.implicitHeight, trailing.implicitHeight)) + 2 * Theme.s4)
     hoverEnabled: clickable
     focusPolicy: clickable ? Qt.StrongFocus : Qt.NoFocus
     padding: 0
@@ -83,9 +89,9 @@ T.AbstractButton {
             id: texts
             readonly property real textX: Theme.cardTextLeft
             x: row._place(textX, width, parent.width)
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, parent.width - textX - row.controlRight - trailing.width
-                            - (trailing.width > 0 ? Theme.cardHeaderGap : 0))
+            y: row.stacked ? Theme.s4 : (parent.height - height) / 2
+            width: Math.max(0, parent.width - textX - row.controlRight
+                            - (row.stacked || trailing.width <= 0 ? 0 : trailing.width + Theme.cardHeaderGap))
             Text {
                 width: parent.width
                 text: row.title
@@ -114,8 +120,11 @@ T.AbstractButton {
         Row {
             id: trailing
             spacing: Theme.s3
-            x: row._place(parent.width - row.controlRight - width, width, parent.width)
-            anchors.verticalCenter: parent.verticalCenter
+            // under the title; further left when even that line is too short for it
+            x: row._place(row.stacked ? Math.max(0, Math.min(Theme.cardTextLeft, parent.width - Theme.cardPadding - width))
+                                      : parent.width - row.controlRight - width,
+                          width, parent.width)
+            y: row.stacked ? texts.y + texts.height + Theme.s3 : (parent.height - height) / 2
         }
         Glyph {
             visible: row.actionGlyph !== ""

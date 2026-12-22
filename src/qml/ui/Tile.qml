@@ -26,7 +26,7 @@ T.AbstractButton {
     readonly property bool showPressed: enabled && (down || previewState === "pressed")
 
     implicitWidth: Theme.tileMinWidth
-    implicitHeight: Theme.tileMinHeight
+    implicitHeight: Math.max(Theme.tileMinHeight, implicitContentHeight + topPadding + bottomPadding)
     padding: Theme.s5
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
@@ -75,6 +75,12 @@ T.AbstractButton {
         }
     }
 
+    // what two lines cannot hold is told in full under the pointer
+    ToolTip {
+        visible: tile.hovered && (titleText.truncated || summaryText.truncated)
+        text: tile.title + "\n" + tile.summary
+    }
+
     contentItem: RowLayout {
         spacing: Theme.s4
         Kirigami.Icon {
@@ -90,22 +96,27 @@ T.AbstractButton {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             Text {
+                id: titleText
                 Layout.fillWidth: true
                 text: tile.title
                 font: Theme.tileTitle
                 horizontalAlignment: Text.AlignLeft
                 color: tile.enabled ? Theme.text : Theme.textDisabled
+                wrapMode: Text.Wrap
                 elide: Text.ElideRight
+                maximumLineCount: 2
                 Accessible.ignored: true
             }
             Text {
+                id: summaryText
                 Layout.fillWidth: true
                 text: tile.summary
                 font: Theme.caption
                 horizontalAlignment: Text.AlignLeft
                 color: tile.enabled ? Theme.textSecondary : Theme.textDisabled
+                wrapMode: Text.Wrap
                 elide: Text.ElideRight
-                maximumLineCount: 1
+                maximumLineCount: 2
                 Accessible.ignored: true
             }
         }

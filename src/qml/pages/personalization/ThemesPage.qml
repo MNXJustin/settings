@@ -34,11 +34,14 @@ PageScaffold {
     }
     readonly property bool hasOthers: looks.themes.some((t) => !t.raye)
 
-    RowLayout {
+    GridLayout {
         Layout.fillWidth: true
         Layout.bottomMargin: Theme.s7
-        spacing: Theme.s7
+        columns: width >= preview.implicitWidth + columnSpacing + 280 ? 2 : 1
+        columnSpacing: Theme.s7
+        rowSpacing: Theme.s5
         PersonalizationPreview {
+            id: preview
             Layout.alignment: Qt.AlignTop
             image: background.mode === "picture" ? (background.previewImage.toString() !== "" ? background.previewImage : page.rayeWallpaper) : ""
             color: background.mode === "color" ? background.color : Theme.backdropSolid
@@ -52,7 +55,7 @@ PageScaffold {
                 font: Theme.subtitle
                 color: Theme.text
                 Layout.fillWidth: true
-                elide: Text.ElideRight
+                wrapMode: Text.Wrap
             }
             Text {
                 text: page.current.description

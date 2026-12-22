@@ -73,11 +73,13 @@ PageScaffold {
             ColorAnimation { to: Theme.cardBorder; duration: Theme.durationNormal }
         }
 
-        RowLayout {
+        GridLayout {
             id: heroRow
             anchors.fill: parent
             anchors.margins: Theme.s7
-            spacing: Theme.s7
+            columns: hero.width >= 560 ? 2 : 1
+            columnSpacing: Theme.s7
+            rowSpacing: Theme.s5
 
             // the ring: full at the start, empty at the end
             Item {
