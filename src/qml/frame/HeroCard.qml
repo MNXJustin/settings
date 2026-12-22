@@ -98,6 +98,8 @@ T.AbstractButton {
                 text: card.title
                 font: Theme.bodyStrong
                 color: Theme.text
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
                 elide: Text.ElideRight
                 horizontalAlignment: Text.AlignLeft
                 Accessible.ignored: true
@@ -108,7 +110,7 @@ T.AbstractButton {
                 font: Theme.caption
                 color: Theme.textSecondary
                 wrapMode: Text.Wrap
-                maximumLineCount: 2
+                maximumLineCount: 3
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 horizontalAlignment: Text.AlignLeft
@@ -118,6 +120,7 @@ T.AbstractButton {
             }
             Row {
                 id: extraRow
+                Layout.fillWidth: true
                 Layout.topMargin: children.length > 0 ? Theme.s1 : 0
                 spacing: Theme.s3
                 visible: children.length > 0

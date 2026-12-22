@@ -100,6 +100,20 @@ void StartSettings::setRecentApps(bool on) { if (on != recentApps()) write("Rece
 bool StartSettings::mostUsed() const { return readBool("MostUsed", false); }
 void StartSettings::setMostUsed(bool on) { if (on != mostUsed()) write("MostUsed", on); }
 
+bool StartSettings::addNewApps() const
+{
+    return m_config->group(QStringLiteral("Desktop")).readEntry("AddNewApps", true);
+}
+
+void StartSettings::setAddNewApps(bool on)
+{
+    if (on == addNewApps())
+        return;
+    m_config->group(QStringLiteral("Desktop")).writeEntry("AddNewApps", on, KConfig::Notify);
+    m_config->sync();
+    Q_EMIT changed();
+}
+
 QStringList StartSettings::folders() const
 {
     const QStringList stored = m_config->group(QStringLiteral("Start"))

@@ -28,20 +28,39 @@ GameControllers::GameControllers(const QString &devicesFile, QObject *parent)
     refresh();
 }
 
+namespace {
+
+// "B: KEY=" as the kernel prints it: words of 64 bits, the highest first.
+// The joystick and gamepad buttons, 0x120 to 0x13f, are the upper half of
+// the fifth word from the end.
+bool hasGameButtons(const QString &keys)
+{
+    constexpr int word = 0x120 / 64;
+    constexpr quint64 gameButtons = 0xffffffff00000000;
+    const QStringList words = keys.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    return words.size() > word && (words.at(words.size() - 1 - word).toULongLong(nullptr, 16) & gameButtons);
+}
+
+} // namespace
+
 QList<Controller> GameControllers::parse(const QByteArray &devices)
 {
     static const QRegularExpression name(QStringLiteral("^N: Name=\"(.*)\"$"));
     static const QRegularExpression bus(QStringLiteral("^I: Bus=([0-9a-fA-F]{4})"));
     static const QRegularExpression handler(QStringLiteral("\\bjs([0-9]+)\\b"));
+    static const QRegularExpression mouse(QStringLiteral("\\bmouse[0-9]+\\b"));
     QList<Controller> list;
     const QList<QByteArray> blocks = devices.split('\n');
     Controller current;
     bool isJoystick = false;
+    // a pointer with absolute axes (a VM's tablet) gets a jsN as well
+    bool isPointer = false;
+    bool gameButtons = false;
     const auto flush = [&] {
-        if (isJoystick && !current.device.isEmpty())
+        if (isJoystick && !current.device.isEmpty() && (!isPointer || gameButtons))
             list.append(current);
         current = {};
-        isJoystick = false;
+        isJoystick = isPointer = gameButtons = false;
     };
     for (const QByteArray &raw : blocks) {
         const QString line = QString::fromUtf8(raw).trimmed();
@@ -54,7 +73,10 @@ QList<Controller> GameControllers::parse(const QByteArray &devices)
         } else if (auto m = bus.match(line); m.hasMatch()) {
             const int code = m.captured(1).toInt(nullptr, 16);
             current.bus = code == 0x03 ? QStringLiteral("usb") : code == 0x05 ? QStringLiteral("bluetooth") : QString();
+        } else if (line.startsWith(QLatin1String("B: KEY="))) {
+            gameButtons = hasGameButtons(line.mid(7));
         } else if (line.startsWith(QLatin1String("H: Handlers="))) {
+            isPointer = mouse.match(line).hasMatch();
             if (auto m = handler.match(line); m.hasMatch()) {
                 isJoystick = true;
                 current.device = QStringLiteral("/dev/input/js") + m.captured(1);

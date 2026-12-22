@@ -631,11 +631,7 @@ bool DisplayConfig::addCustomMode(int width, int height, double hz)
     QString id = DisplayLogic::modeFor(o->modes(), size, hz);
     const ModePtr listed = o->mode(id);
     if (!listed || listed->size() != size || std::abs(double(listed->refreshRate()) - hz) > 0.01) {
-        // Hyprland only starts modes the screen lists: no timings are made for it yet
-        if (Router::isHyprlandSession()) {
-            setError(i18n("This screen does not list that resolution. Nothing was changed."));
-            return false;
-        }
+        // on Hyprland the "custom-" id makes monitorRule send CVT timings
         id = QStringLiteral("custom-%1x%2@%3").arg(width).arg(height).arg(hz, 0, 'f', 2);
         auto mode = KScreen::ModePtr::create();
         mode->setId(id);

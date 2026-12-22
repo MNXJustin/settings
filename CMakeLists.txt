@@ -106,17 +106,26 @@ target_link_libraries(raye-settings-core PUBLIC raye-signin-client)
 
 # "I forgot my PIN / password" on the sign-in and lock screens: a QML
 # module of its own (org.raye.signin.recovery), so they never load Settings.
-qt_add_library(raye-signin-recovery STATIC src/signin/signinrecovery.cpp)
+# The class alone, for its C++ test (tests/test_signinrecovery.cpp).
+add_library(raye-signin-recovery STATIC src/signin/signinrecovery.cpp)
 set_target_properties(raye-signin-recovery PROPERTIES POSITION_INDEPENDENT_CODE ON)
-qt_add_qml_module(raye-signin-recovery
+target_include_directories(raye-signin-recovery PUBLIC src/signin)
+target_link_libraries(raye-signin-recovery PUBLIC raye-signin-client Qt6::Qml)
+# The module the screens load by import path: one MODULE library that is
+# both the types and the plugin, so Qt can open it (a static plugin was
+# installed as a .a nothing could load: tests/test_signinrecoverymodule.cpp)
+qt_add_library(raye-signin-recoveryplugin MODULE src/signin/signinrecovery.cpp)
+qt_add_qml_module(raye-signin-recoveryplugin
     URI org.raye.signin.recovery
     VERSION 1.0
     OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/qml/org/raye/signin/recovery
     PLUGIN_TARGET raye-signin-recoveryplugin
     CLASS_NAME RayeSignInRecoveryPlugin
 )
-target_include_directories(raye-signin-recovery PUBLIC src/signin)
-target_link_libraries(raye-signin-recovery PUBLIC raye-signin-client Qt6::Qml)
+target_include_directories(raye-signin-recoveryplugin PRIVATE src/signin)
+# Qt looks for lib<plugin>.so next to the qmldir
+set_target_properties(raye-signin-recoveryplugin PROPERTIES PREFIX "lib")
+target_link_libraries(raye-signin-recoveryplugin PRIVATE raye-signin-client Qt6::Qml)
 install(TARGETS raye-signin-recoveryplugin DESTINATION ${KDE_INSTALL_QMLDIR}/org/raye/signin/recovery)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/qml/org/raye/signin/recovery/qmldir
         DESTINATION ${KDE_INSTALL_QMLDIR}/org/raye/signin/recovery)
@@ -321,6 +330,8 @@ if(BUILD_TESTING)
     endforeach()
     # the screens' recovery module is its own library
     target_link_libraries(test-signinrecovery PRIVATE raye-signin-recovery)
+    # loads org.raye.signin.recovery from the build tree, as the screens do
+    add_dependencies(test-signinrecoverymodule raye-signin-recoveryplugin)
     # Identify checks the layer surface of each number window
     target_link_libraries(test-display_identify PRIVATE LayerShellQt::Interface)
     # the switch transition covers each screen with an overlay layer surface
@@ -342,6 +353,7 @@ if(BUILD_TESTING)
     target_link_libraries(pam-raye-pin-probe PRIVATE pam)
     add_test(NAME pam-raye-pin COMMAND test-pam-raye-pin $<TARGET_FILE:pam_raye_pin> $<TARGET_FILE:pam-raye-pin-probe>)
     # the sign-in service, its PAM module's profile and the answer rules
+    add_test(NAME data-languages COMMAND python3 -B ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_data_languages.py)
     add_test(NAME signin-service COMMAND python3 -B -m pytest -q -p no:cacheprovider ${CMAKE_CURRENT_SOURCE_DIR}/tests/signin)
     # the interface itself: every QML file of the module must load
     add_test(NAME qml COMMAND raye-settings --check-qml)

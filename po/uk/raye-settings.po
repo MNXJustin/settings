@@ -1945,6 +1945,14 @@ msgstr "Струсити вказівник миші, щоб знайти йог
 msgid "The pointer grows for a moment when you move the mouse quickly back and forth"
 msgstr "Вказівник на мить збільшується, коли ви швидко рухаєте мишею вперед-назад"
 
+#: src/qml/pages/accessibility/MousePointerPage.qml
+msgid "Some apps that are already open change size after you restart them."
+msgstr "Деякі вже відкриті програми змінять розмір після їх перезапуску."
+
+#: src/qml/pages/accessibility/MousePointerPage.qml
+msgid "Needs graphics acceleration, which is off now (safe graphics, or no graphics driver)."
+msgstr "Потрібне апаратне прискорення графіки, а зараз його вимкнено (безпечний графічний режим або немає драйвера відеокарти)."
+
 msgid "Touchpad"
 msgstr "Сенсорна панель"
 
@@ -3313,10 +3321,6 @@ msgstr "Файл конфігурації"
 msgctxt "@action:button"
 msgid "Browse…"
 msgstr "Огляд…"
-
-msgctxt "@info"
-msgid "Another kind of VPN? Use <a href=\"more\">More VPN options&lt;/a&gt;."
-msgstr "Інший тип VPN? Скористайтеся пунктом <a href=\"more\">Додаткові параметри VPN&lt;/a&gt;."
 
 msgctxt "@title:window"
 msgid "Choose the VPN configuration file"
@@ -7300,8 +7304,8 @@ msgid "Save your work. The updates install while your PC restarts."
 msgstr "Збережіть роботу. Оновлення встановляться під час перезавантаження ПК."
 
 msgctxt "@info"
-msgid "Updates are downloaded. They install when you restart."
-msgstr "Оновлення завантажено. Вони встановляться після перезавантаження."
+msgid "Updates are downloaded. Choose Restart now to install them."
+msgstr "Оновлення завантажено. Натисніть «Перезавантажити зараз», щоб установити їх."
 
 msgctxt "@info"
 msgid "Some updates were installed and need a restart to finish."
@@ -9051,6 +9055,16 @@ msgstr "Тайм-аут екрана"
 msgctxt "@title"
 msgid "Screenshots"
 msgstr "Знімки екрана"
+
+# Machine translation (2026-12), please review.
+msgctxt "@title"
+msgid "Add new apps to the desktop"
+msgstr "Додавати нові програми на робочий стіл"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Apps you install get a shortcut on the desktop, and it goes when the app is removed"
+msgstr "Встановлені програми отримують ярлик на робочому столі, який зникає після видалення програми"
 
 msgctxt "@title"
 msgid "Show most used apps"
@@ -11767,60 +11781,60 @@ msgid ""
 "The device did not answer. Make sure it is on and close to this PC, and not "
 "connected to another device such as your phone. Earbuds must be out of their "
 "case."
-msgstr ""
+msgstr "Пристрій не відповів. Переконайтеся, що він увімкнений, розташований поруч із цим ПК і не підключений до іншого пристрою, наприклад до телефону. Навушники мають бути поза футляром."
 
 #: src/backends/bluetooth.cpp:321
 #, kde-format
 msgid ""
 "The device does not know this PC any more. Remove it here, put it in pairing "
 "mode, then add it again."
-msgstr ""
+msgstr "Пристрій більше не знає цей ПК. Видаліть його тут, переведіть у режим сполучення та додайте знову."
 
 #: src/backends/bluetooth.cpp:324
 #, kde-format
 msgid ""
 "The device is paired, but the sound service did not take it. Restart the PC, "
 "then connect it again."
-msgstr ""
+msgstr "Сполучення виконано, але звукова служба не прийняла пристрій. Перезавантажте ПК і підключіть його знову."
 
 #: src/backends/bluetooth.cpp:327
 #, kde-format
 msgid "Bluetooth is busy. Wait a moment, then try again."
-msgstr ""
+msgstr "Bluetooth зайнятий. Зачекайте трохи та повторіть спробу."
 
 #: src/backends/bluetooth.cpp:329
 #, kde-format
 msgid "That did not work: %1"
-msgstr ""
+msgstr "Не вдалося: %1"
 
 #: src/backends/display.cpp:628
 #, kde-format
 msgid "That resolution can't be used. Nothing was changed."
-msgstr ""
+msgstr "Цю роздільну здатність не можна використати. Нічого не змінено."
 
 #: src/backends/display.cpp:636
 #, kde-format
 msgid "This screen does not list that resolution. Nothing was changed."
-msgstr ""
+msgstr "Цей екран не має такої роздільної здатності у списку. Нічого не змінено."
 
 #: src/qml/pages/gaming/WindowsProgramsPage.qml:43
 #, kde-format
 msgctxt "@info"
 msgid "Removing a Windows program deletes it and can delete its settings."
-msgstr ""
+msgstr "Видалення програми Windows зітре її та може видалити її налаштування."
 
 #: src/qml/pages/gaming/WindowsProgramsPage.qml:90
 #, kde-format
 msgid ""
 "This runs the program’s uninstaller. Other programs in the same Windows "
 "space will close."
-msgstr ""
+msgstr "Запуститься програма видалення. Інші програми в цьому просторі Windows буде закрито."
 
 #: src/qml/pages/personalization/DesktopEnvironmentPage.qml:52
 #, kde-format
 msgctxt "@title desktop environment"
 msgid "KDE Plasma (standard)"
-msgstr ""
+msgstr "KDE Plasma (стандартна)"
 
 #: src/qml/pages/personalization/DesktopEnvironmentPage.qml:253
 #, kde-format
@@ -11828,13 +11842,13 @@ msgctxt "@info"
 msgid ""
 "KDE Plasma as KDE makes it: its own look, taskbar and shortcuts, on the same "
 "fast Raye system. Your Raye desktop is kept as it is for when you come back."
-msgstr ""
+msgstr "KDE Plasma такою, якою її створює KDE: власний вигляд, панель завдань і сполучення клавіш у тій самій швидкій системі Raye. Робочий стіл Raye збережеться таким, як є."
 
 #: src/qml/pages/personalization/DesktopEnvironmentPage.qml:515
 #, kde-format
 msgctxt "@title"
 msgid "Remove KDE Plasma (standard)"
-msgstr ""
+msgstr "Видалити KDE Plasma (стандартна)"
 
 #: src/qml/pages/personalization/DesktopEnvironmentPage.qml:517
 #, kde-format
@@ -11842,7 +11856,7 @@ msgctxt "@info"
 msgid ""
 "The Raye desktop isn't touched, and you can install KDE Plasma (standard) "
 "again here."
-msgstr ""
+msgstr "Робочий стіл Raye не зміниться, і ви зможете знову встановити KDE Plasma (стандартна) тут."
 
 #: src/qml/pages/personalization/DesktopEnvironmentPage.qml:518
 #, kde-format
@@ -11850,13 +11864,13 @@ msgctxt "@info"
 msgid ""
 "Switch to the Raye desktop first: KDE Plasma (standard) is in use or opens "
 "at your next sign-in."
-msgstr ""
+msgstr "Спочатку перемкніться на робочий стіл Raye: KDE Plasma (стандартна) використовується зараз або відкриється під час наступного входу."
 
 #: src/qml/pages/personalization/DesktopEnvironmentPage.qml:536
 #, kde-format
 msgctxt "@title:window"
 msgid "Remove KDE Plasma (standard)?"
-msgstr ""
+msgstr "Видалити KDE Plasma (стандартна)?"
 
 #: src/qml/pages/personalization/DesktopEnvironmentPage.qml:537
 #, kde-format
@@ -11864,20 +11878,20 @@ msgctxt "@info"
 msgid ""
 "Its sign-in choice is removed from this PC. The Raye desktop stays as it is, "
 "with your settings."
-msgstr ""
+msgstr "Цей варіант входу буде видалено з ПК. Робочий стіл Raye і ваші налаштування залишаться без змін."
 
 #: src/qml/pages/privacy/DeviceSecurityPage.qml:93
 #, kde-format
 msgctxt "@title:window"
 msgid "Restart to add Raye's key?"
-msgstr ""
+msgstr "Перезавантажити, щоб додати ключ Raye?"
 
 #: src/qml/pages/privacy/DeviceSecurityPage.qml:94
 #, kde-format
 msgctxt "@info"
 msgid ""
 "Save your work before you restart. Have your code ready for the blue screen."
-msgstr ""
+msgstr "Збережіть роботу перед перезавантаженням. Підготуйте код для синього екрана."
 
 #: src/qml/pages/privacy/DeviceSecurityPage.qml:192
 #, kde-format
@@ -11885,13 +11899,13 @@ msgctxt "@info"
 msgid ""
 "Off. Follow the steps below to stop harmful software from starting before "
 "Raye."
-msgstr ""
+msgstr "Вимк. Виконайте кроки нижче, щоб шкідливі програми не запускалися до Raye."
 
 #: src/qml/pages/privacy/DeviceSecurityPage.qml:209
 #, kde-format
 msgctxt "@label"
 msgid "Step 1: Add Raye's key"
-msgstr ""
+msgstr "Крок 1: Додайте ключ Raye"
 
 #: src/qml/pages/privacy/DeviceSecurityPage.qml:212
 #, kde-format
@@ -11899,7 +11913,7 @@ msgctxt "@info"
 msgid ""
 "Write down the code before you restart. On the blue screen, select Enroll "
 "MOK → Continue → Yes, type the code, then select Reboot."
-msgstr ""
+msgstr "Запишіть код перед перезавантаженням. На синьому екрані виберіть Enroll MOK → Continue → Yes, введіть код і виберіть Reboot."
 
 #: src/qml/pages/privacy/DeviceSecurityPage.qml:213
 #, kde-format
@@ -11908,91 +11922,91 @@ msgid ""
 "A key is waiting to be added. If you still have the code, select Enroll MOK "
 "→ Continue → Yes on the blue screen, type the code, then select Reboot. If "
 "you lost it, select Continue boot and try again here."
-msgstr ""
+msgstr "Ключ очікує на додавання. Якщо код зберігся, на синьому екрані виберіть Enroll MOK → Continue → Yes, введіть код і виберіть Reboot. Якщо загубили — виберіть Continue boot і повторіть тут."
 
 #: src/qml/pages/privacy/DeviceSecurityPage.qml:215
 #, kde-format
 msgctxt "@info"
 msgid "Raye's key couldn't be queued. Try again."
-msgstr ""
+msgstr "Не вдалося поставити ключ Raye у чергу. Повторіть спробу."
 
 #: src/qml/pages/privacy/DeviceSecurityPage.qml:216
 #, kde-format
 msgctxt "@info"
 msgid "Add Raye's key so this PC can start Raye with Secure Boot on."
-msgstr ""
+msgstr "Додайте ключ Raye, щоб цей ПК міг запускати Raye з увімкненим безпечним завантаженням."
 
 #: src/qml/pages/privacy/DeviceSecurityPage.qml:220
 #, kde-format
 msgctxt "@action:button"
 msgid "Add Raye's key"
-msgstr ""
+msgstr "Додати ключ Raye"
 
 #: src/qml/pages/privacy/DeviceSecurityPage.qml:240
 #, kde-format
 msgctxt "@action:button"
 msgid "Copy code"
-msgstr ""
+msgstr "Копіювати код"
 
 #: src/qml/pages/privacy/DeviceSecurityPage.qml:255
 #, kde-format
 msgctxt "@label"
 msgid "Step 2: Turn on Secure Boot"
-msgstr ""
+msgstr "Крок 2: Увімкніть безпечне завантаження"
 
 #: src/qml/pages/system/AboutPage.qml:149
 #, kde-format
 msgctxt "@title"
 msgid "About Raye Linux"
-msgstr ""
+msgstr "Про Raye Linux"
 
 #: src/qml/pages/system/AboutPage.qml:150
 #, kde-format
 msgctxt "@info"
 msgid "The version, edition and kernel in a small box"
-msgstr ""
+msgstr "Версія, випуск і ядро в невеликому вікні"
 
 #: src/qml/pages/system/AboutRayeDialog.qml:16
 #, kde-format
 msgctxt "@title:window"
 msgid "About Raye Linux"
-msgstr ""
+msgstr "Про Raye Linux"
 
 #: src/qml/pages/system/AboutRayeDialog.qml:17
 #, kde-format
 msgctxt "@action:button"
 msgid "OK"
-msgstr ""
+msgstr "ОК"
 
 #: src/qml/pages/system/AboutRayeDialog.qml:49
 #, kde-format
 msgctxt "@info %1 version"
 msgid "Version %1"
-msgstr ""
+msgstr "Версія %1"
 
 #: src/qml/pages/system/AboutRayeDialog.qml:52
 #, kde-format
 msgctxt "@info %1 kernel release"
 msgid "Kernel %1"
-msgstr ""
+msgstr "Ядро %1"
 
 #: src/qml/pages/system/AboutRayeDialog.qml:53
 #, kde-format
 msgctxt "@info"
 msgid "Made by the Raye Linux contributors and the free software community."
-msgstr ""
+msgstr "Створено учасниками Raye Linux і спільнотою вільного ПЗ."
 
 #: src/qml/pages/system/AboutRayeDialog.qml:54
 #, kde-format
 msgctxt "@info"
 msgid "Raye Linux is free software: no activation and no product key."
-msgstr ""
+msgstr "Raye Linux — вільне ПЗ: без активації та ключа продукту."
 
 #: src/qml/pages/system/DisplayCustomDialog.qml:21
 #, kde-format
 msgctxt "@title:window"
 msgid "Custom resolution"
-msgstr ""
+msgstr "Власна роздільна здатність"
 
 #: src/qml/pages/system/DisplayCustomDialog.qml:22
 #, kde-format
@@ -12000,46 +12014,46 @@ msgctxt "@info"
 msgid ""
 "Use a resolution or refresh rate your screen does not list. You will have 15 "
 "seconds to keep it."
-msgstr ""
+msgstr "Використати роздільну здатність або частоту оновлення поза списком екрана. Ви матимете 15 секунд на підтвердження."
 
 #: src/qml/pages/system/DisplayCustomDialog.qml:40
 #, kde-format
 msgctxt "@label"
 msgid "Width in pixels"
-msgstr ""
+msgstr "Ширина в пікселях"
 
 #: src/qml/pages/system/DisplayCustomDialog.qml:47
 #, kde-format
 msgctxt "@label"
 msgid "Height in pixels"
-msgstr ""
+msgstr "Висота в пікселях"
 
 #: src/qml/pages/system/DisplayCustomDialog.qml:54
 #, kde-format
 msgctxt "@label"
 msgid "Refresh rate in Hz"
-msgstr ""
+msgstr "Частота оновлення в Гц"
 
 #: src/qml/pages/system/DisplayPage.qml:200
 #, kde-format
 msgid "Display to adjust"
-msgstr ""
+msgstr "Екран для налаштування"
 
 #: src/qml/pages/system/DisplayPage.qml:201
 #, kde-format
 msgid ""
 "Choose which screen the scale, resolution and refresh rate below apply to"
-msgstr ""
+msgstr "Виберіть екран, до якого застосовуються масштаб, роздільна здатність і частота оновлення нижче"
 
 #: src/qml/pages/system/DisplayPage.qml:264
 #, kde-format
 msgid "Custom resolution"
-msgstr ""
+msgstr "Власна роздільна здатність"
 
 #: src/qml/pages/system/DisplayPage.qml:265
 #, kde-format
 msgid "Use a resolution or refresh rate your screen does not list"
-msgstr ""
+msgstr "Використати роздільну здатність або частоту оновлення поза списком екрана"
 
 #: src/qml/pages/update/DriversPage.qml:85
 #, kde-format
@@ -12047,13 +12061,13 @@ msgctxt "@info driver"
 msgid ""
 "Built into Raye · Older NVIDIA cards stay on the open-source driver (do not "
 "run NVIDIA's .run installer)"
-msgstr ""
+msgstr "Вбудовано в Raye · Старі відеокарти NVIDIA використовують відкритий драйвер (не запускайте інсталятор .run від NVIDIA)"
 
 #: src/qml/pages/update/UpdatePage.qml:100
 #, kde-format
 msgctxt "@info"
 msgid "An earlier update was interrupted. Raye Update is repairing it."
-msgstr ""
+msgstr "Попереднє оновлення було перервано. Raye Update відновлює його."
 
 #: src/qml/pages/update/UpdatePage.qml:102
 #, kde-format
@@ -12061,7 +12075,7 @@ msgctxt "@info %1 is a package name"
 msgid ""
 "An earlier update was interrupted and %1 couldn't be repaired yet. We'll try "
 "again."
-msgstr ""
+msgstr "Попереднє оновлення перервано, і %1 поки не вдалося відновити. Ми спробуємо знову."
 
 #: src/qml/pages/update/UpdatePage.qml:103
 #, kde-format
@@ -12069,139 +12083,139 @@ msgctxt "@info"
 msgid ""
 "An earlier update was interrupted and couldn't be repaired yet. We'll try "
 "again."
-msgstr ""
+msgstr "Попереднє оновлення перервано, і його поки не вдалося відновити. Ми спробуємо знову."
 
 #: src/qml/pages/update/UpdatePage.qml:105
 #, kde-format
 msgctxt "@info %1 is a package name"
 msgid "%1 couldn't be installed. We'll try again later."
-msgstr ""
+msgstr "Не вдалося встановити %1. Спробуємо пізніше."
 
 #: src/qml/pages/update/UpdatePage.qml:106
 #, kde-format
 msgctxt "@info"
 msgid "Updates couldn't be installed. We'll try again later."
-msgstr ""
+msgstr "Не вдалося встановити оновлення. Спробуємо пізніше."
 
 #: src/qml/pages/update/UpdatePage.qml:249
 #, kde-format
 msgctxt "@title"
 msgid "Repairing an interrupted update"
-msgstr ""
+msgstr "Відновлення перерваного оновлення"
 
 #: src/qml/pages/update/UpdatePage.qml:268
 #, kde-format
 msgctxt "@info %1 is a date"
 msgid "Until %1. Nothing is downloaded or installed until then."
-msgstr ""
+msgstr "До %1. До цього часу нічого не завантажується і не встановлюється."
 
 #: src/qml/pages/update/UpdatePage.qml:284
 #, kde-format
 msgctxt "@info"
 msgid "An earlier update was interrupted. Repairing it… Keep your PC on."
-msgstr ""
+msgstr "Попереднє оновлення перервано. Триває відновлення… Не вимикайте ПК."
 
 #: src/qml/pages/update/UpdatePage.qml:521
 #, kde-format
 msgctxt "@info"
 msgid "Nothing is checked, downloaded or installed while paused."
-msgstr ""
+msgstr "Під час паузи нічого не перевіряється, не завантажується і не встановлюється."
 
 #: src/qml/pages/accounts/SignInPage.qml:28
 #, kde-format
 msgctxt "@info"
 msgid "Your PIN is ready. Use it on the sign-in and lock screens."
-msgstr ""
+msgstr "PIN-код готовий. Використовуйте його на екранах входу та блокування."
 
 #: src/qml/pages/accounts/SignInPage.qml:29
 #, kde-format
 msgctxt "@info"
 msgid "Your PIN has been removed."
-msgstr ""
+msgstr "Ваш PIN-код видалено."
 
 #: src/qml/pages/accounts/SignInPage.qml:30
 #, kde-format
 msgctxt "@info"
 msgid "Your security questions are saved."
-msgstr ""
+msgstr "Ваші контрольні запитання збережено."
 
 #: src/qml/pages/accounts/SignInPage.qml:56
 #, kde-format
 msgctxt "@label %1 is 1, 2 or 3"
 msgid "Question %1"
-msgstr ""
+msgstr "Запитання %1"
 
 #: src/qml/pages/accounts/SignInPage.qml:63
 #, kde-format
 msgctxt "@label"
 msgid "Your answer"
-msgstr ""
+msgstr "Ваша відповідь"
 
 #: src/qml/pages/accounts/SignInPage.qml:64
 #, kde-format
 msgctxt "@label %1 is 1, 2 or 3"
 msgid "Answer %1"
-msgstr ""
+msgstr "Відповідь %1"
 
 #: src/qml/pages/accounts/SignInPage.qml:71
 #, kde-format
 msgctxt "@info"
 msgid "That password isn't right."
-msgstr ""
+msgstr "Неправильний пароль."
 
 #: src/qml/pages/accounts/SignInPage.qml:72
 #, kde-format
 msgctxt "@info"
 msgid "A PIN has 4 to 12 digits."
-msgstr ""
+msgstr "PIN-код містить від 4 до 12 цифр."
 
 #: src/qml/pages/accounts/SignInPage.qml:73
 #, kde-format
 msgctxt "@info"
 msgid "A PIN has digits only."
-msgstr ""
+msgstr "PIN-код може містити лише цифри."
 
 #: src/qml/pages/accounts/SignInPage.qml:74
 #, kde-format
 msgctxt "@info"
 msgid "That PIN is too easy to guess. Avoid repeated or consecutive digits."
-msgstr ""
+msgstr "Цей PIN-код занадто простий. Уникайте повторюваних або послідовних цифр."
 
 #: src/qml/pages/accounts/SignInPage.qml:75
 #, kde-format
 msgctxt "@info"
 msgid "The two PINs don't match."
-msgstr ""
+msgstr "PIN-коди не збігаються."
 
 #: src/qml/pages/accounts/SignInPage.qml:76
 #, kde-format
 msgctxt "@info"
 msgid "Choose three different questions."
-msgstr ""
+msgstr "Виберіть три різні запитання."
 
 #: src/qml/pages/accounts/SignInPage.qml:77
 #, kde-format
 msgctxt "@info"
 msgid "Answer all three questions."
-msgstr ""
+msgstr "Дайте відповідь на всі три запитання."
 
 #: src/qml/pages/accounts/SignInPage.qml:78
 #, kde-format
 msgctxt "@info"
 msgid "Raye's sign-in service didn't answer. Try again in a moment."
-msgstr ""
+msgstr "Служба входу Raye не відповіла. Спробуйте за хвилину."
 
 #: src/qml/pages/accounts/SignInPage.qml:123
 #, kde-format
 msgctxt "@title"
 msgid "PIN"
-msgstr ""
+msgstr "PIN-код"
 
 #: src/qml/pages/accounts/SignInPage.qml:125
 #, kde-format
 msgctxt "@info"
 msgid "You can sign in and unlock with your PIN or your password."
-msgstr ""
+msgstr "Ви можете входити та розблоковувати систему за допомогою PIN-коду або пароля."
 
 #: src/qml/pages/accounts/SignInPage.qml:126
 #, kde-format
@@ -12209,13 +12223,13 @@ msgctxt "@info"
 msgid ""
 "Sign in and unlock with a short number. Your password keeps working, and "
 "it's still needed for administrator tasks."
-msgstr ""
+msgstr "Вхід і розблокування коротким числом. Пароль працюватиме й надалі та потрібен для завдань адміністратора."
 
 #: src/qml/pages/accounts/SignInPage.qml:148
 #, kde-format
 msgctxt "@title"
 msgid "Security questions"
-msgstr ""
+msgstr "Контрольні запитання"
 
 #: src/qml/pages/accounts/SignInPage.qml:150
 #, kde-format
@@ -12223,7 +12237,7 @@ msgctxt "@info"
 msgid ""
 "If you forget your PIN or password, answer them on the sign-in or lock "
 "screen to set a new one."
-msgstr ""
+msgstr "Якщо забудете PIN-код або пароль, дайте відповідь на них на екрані входу чи блокування, щоб задати новий."
 
 #: src/qml/pages/accounts/SignInPage.qml:151
 #, kde-format
@@ -12231,19 +12245,19 @@ msgctxt "@info"
 msgid ""
 "Not set up. Without them, a forgotten password can only be reset by an "
 "administrator."
-msgstr ""
+msgstr "Не налаштовано. Без них забутий пароль зможе скинути лише адміністратор."
 
 #: src/qml/pages/accounts/SignInPage.qml:304
 #, kde-format
 msgctxt "@title:window"
 msgid "Change your PIN"
-msgstr ""
+msgstr "Змінити PIN-код"
 
 #: src/qml/pages/accounts/SignInPage.qml:304
 #, kde-format
 msgctxt "@title:window"
 msgid "Set up a PIN"
-msgstr ""
+msgstr "Налаштувати PIN-код"
 
 #: src/qml/pages/accounts/SignInPage.qml:313
 #, kde-format
@@ -12251,7 +12265,7 @@ msgctxt "@info"
 msgid ""
 "4 to 12 digits. Apps that keep passwords in KDE Wallet (Wi-Fi, browsers) ask "
 "for your password once after you sign in with a PIN."
-msgstr ""
+msgstr "Від 4 до 12 цифр. Програми з паролями в KDE Wallet (Wi-Fi, браузери) один раз запитають пароль після входу за PIN-кодом."
 
 #: src/qml/pages/accounts/SignInPage.qml:329
 #: src/qml/pages/accounts/SignInPage.qml:367
@@ -12259,31 +12273,31 @@ msgstr ""
 #, kde-format
 msgctxt "@label"
 msgid "Your password"
-msgstr ""
+msgstr "Ваш пароль"
 
 #: src/qml/pages/accounts/SignInPage.qml:336
 #, kde-format
 msgctxt "@label"
 msgid "New PIN"
-msgstr ""
+msgstr "Новий PIN-код"
 
 #: src/qml/pages/accounts/SignInPage.qml:343
 #, kde-format
 msgctxt "@label"
 msgid "Confirm the PIN"
-msgstr ""
+msgstr "Підтвердьте PIN-код"
 
 #: src/qml/pages/accounts/SignInPage.qml:349
 #, kde-format
 msgctxt "@title:window"
 msgid "Remove your PIN"
-msgstr ""
+msgstr "Видалити PIN-код"
 
 #: src/qml/pages/accounts/SignInPage.qml:373
 #, kde-format
 msgctxt "@title:window"
 msgid "Security questions"
-msgstr ""
+msgstr "Контрольні запитання"
 
 #: src/qml/pages/accounts/SignInPage.qml:384
 #, kde-format
@@ -12291,7 +12305,7 @@ msgctxt "@info"
 msgid ""
 "Pick three questions only you can answer. Answers ignore capitals, accents "
 "and punctuation. They're kept only as a scrambled check, never as text."
-msgstr ""
+msgstr "Виберіть три запитання, на які знаєте відповідь лише ви. Регістр, діакритика та розділові знаки не враховуються. Відповіді зберігаються лише як зашифрована перевірка, не як текст."
 
 #: src/qml/pages/accounts/SignInPage.qml:385
 #, kde-format
@@ -12299,13 +12313,13 @@ msgctxt "@info"
 msgid ""
 "Anyone who knows these answers can set a new password on this PC, so choose "
 "answers others can't find out or guess."
-msgstr ""
+msgstr "Той, хто знає ці відповіді, зможе задати новий пароль на цьому ПК, тому вибирайте відповіді, які неможливо дізнатися або вгадати."
 
 #: src/qml/pages/system/MixerColumn.qml:40
 #, kde-format
 msgctxt "@label %1 is an app or a device"
 msgid "Volume of %1"
-msgstr ""
+msgstr "Гучність: %1"
 
 #: src/qml/pages/accounts/SignInPage.qml:126
 #, kde-format
@@ -12313,7 +12327,7 @@ msgctxt "@info"
 msgid ""
 "Sign in and unlock with a short number. Your password keeps working, and "
 "changes to the system (sudo) still ask for it."
-msgstr ""
+msgstr "Вхід і розблокування коротким числом. Пароль працюватиме й надалі, і системні зміни (sudo) усе одно його запитуватимуть."
 
 #: src/qml/pages/accounts/SignInPage.qml:151
 #, kde-format
@@ -12321,4 +12335,193 @@ msgctxt "@info"
 msgid ""
 "Not set up. Without them, only someone with sudo rights can reset a "
 "forgotten password."
-msgstr ""
+msgstr "Не налаштовано. Без них забутий пароль зможе скинути лише користувач із правами sudo."
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Connecting… If your device shows a code or asks for a PIN, check the notification on this PC."
+msgstr "Підключення… Якщо пристрій показує код або просить PIN-код, перегляньте сповіщення на цьому ПК."
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Comes up on a touch screen when you tap a place to type"
+msgstr "З’являється на сенсорному екрані, коли ви торкаєтеся поля введення"
+
+# Machine translation (2026-12), please review.
+msgid "Your PC has a sound chip, but its driver or firmware did not start it. Install the updates in System > Raye Update and restart. If it stays silent, ask for help in Raye Community or on Discord."
+msgstr "У вашому ПК є звуковий чип, але драйвер або мікропрограма не запустили його. Установіть оновлення в розділі «Система» > «Оновлення Raye» та перезавантажте комп’ютер. Якщо звуку все ще немає, попросіть допомоги в Raye Community або Discord."
+
+# Machine translation (2026-12), please review.
+msgctxt "@title"
+msgid "Stretched resolution"
+msgstr "Розтягнута роздільна здатність"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Play a game at a lower resolution stretched to your screen, smooth instead of pixelated, with the mouse pointer stretched too. In Steam, set the game's launch options to the line below."
+msgstr "Грайте з нижчою роздільною здатністю, розтягнутою на ваш екран, із плавним зображенням замість пікселів; вказівник миші теж розтягується. У Steam укажіть наведений нижче рядок у параметрах запуску гри."
+
+# Machine translation (2026-12), please review.
+msgctxt "@label"
+msgid "Game resolution"
+msgstr "Роздільна здатність гри"
+
+# Machine translation (2026-12), please review.
+msgctxt "@label"
+msgid "Fill the screen"
+msgstr "Заповнення екрана"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox"
+msgid "Stretch to the whole screen"
+msgstr "Розтягнути на весь екран"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox"
+msgid "Keep the shape, with black bars"
+msgstr "Зберігати пропорції, з чорними смугами"
+
+# Machine translation (2026-12), please review.
+msgctxt "@label"
+msgid "Scaling"
+msgstr "Масштабування"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Smooth blends the pixels, Sharp keeps them square, FSR sharpens as it scales"
+msgstr "«Плавно» змішує пікселі, «Чіткі пікселі» залишає їх квадратними, FSR підвищує різкість під час масштабування"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox scaling filter"
+msgid "Smooth"
+msgstr "Плавно"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox scaling filter"
+msgid "Sharp pixels"
+msgstr "Чіткі пікселі"
+
+# Machine translation (2026-12), please review.
+msgctxt "@item:inlistbox scaling filter"
+msgid "AMD FSR"
+msgstr "AMD FSR"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Steam › the game › Properties › Launch options. Put a resolution first to give one game its own: raye-stretch 1440x1080 %command%"
+msgstr "Steam › гра › Властивості › Параметри запуску. Укажіть спочатку роздільну здатність, щоб задати грі власну: raye-stretch 1440x1080 %command%"
+
+# Machine translation (2026-12), please review.
+msgctxt "@title"
+msgid "Touchpad acceleration"
+msgstr "Прискорення сенсорної панелі"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "The pointer moves further the faster you move your finger"
+msgstr "Що швидше рухається палець, то далі переміщується вказівник"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info %1 and %2 snapshot IDs"
+msgid "Restore points #%1 → #%2 saved"
+msgstr "Точки відновлення №%1 → №%2 збережено"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info %1 snapshot ID"
+msgid "Restore point #%1 created"
+msgstr "Точку відновлення №%1 створено"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Updates need root access. Type the password of a sudo user to install them."
+msgstr "Для оновлень потрібен доступ root. Введіть пароль користувача з правами sudo, щоб установити їх."
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Raye Update can't ask for root access here. Sign in as a sudo user and try again."
+msgstr "Оновлення Raye не може тут запросити доступ root. Увійдіть як користувач із правами sudo і повторіть спробу."
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Another package operation is still running. Try again in a moment."
+msgstr "Ще виконується інша операція з пакунками. Повторіть спробу за мить."
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "No pre-update restore point is available to roll back to."
+msgstr "Немає точки відновлення, створеної перед оновленням, для відкочування."
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Couldn't prepare the system rollback. Your current system was not changed."
+msgstr "Не вдалося підготувати відкочування системи. Поточну систему не змінено."
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:button"
+msgid "Repair updates"
+msgstr "Виправити оновлення"
+
+# Machine translation (2026-12), please review.
+msgctxt "@title"
+msgid "One app update in Raye Store"
+msgid_plural "%1 app updates in Raye Store"
+msgstr[0] "%1 оновлення програми в Raye Store"
+msgstr[1] "%1 оновлення програм у Raye Store"
+msgstr[2] "%1 оновлень програм у Raye Store"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Managed and installed by Raye Store"
+msgstr "Керується та встановлюється через Raye Store"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info %1 and %2 versions"
+msgid "Raye Store · %1 → %2"
+msgstr "Raye Store · %1 → %2"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info %1 version"
+msgid "Raye Store · %1"
+msgstr "Raye Store · %1"
+
+# Machine translation (2026-12), please review.
+msgctxt "@title"
+msgid "One Flatpak update available"
+msgid_plural "%1 Flatpak updates available"
+msgstr[0] "Доступне %1 оновлення Flatpak"
+msgstr[1] "Доступні %1 оновлення Flatpak"
+msgstr[2] "Доступно %1 оновлень Flatpak"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Optional — Raye Store handles app updates unless you include them here"
+msgstr "Необов’язково: оновленнями програм займається Raye Store, якщо ви не включите їх тут"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info %1 origin, %2 version, %3 optional size"
+msgid "%1 · %2%3"
+msgstr "%1 · %2%3"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Include Flatpak updates now"
+msgstr "Включити оновлення Flatpak зараз"
+
+# Machine translation (2026-12), please review.
+msgctxt "@info"
+msgid "Installs live system updates together with the Flatpak updates listed above."
+msgstr "Установлює оновлення запущеної системи разом із наведеними вище оновленнями Flatpak."
+
+# Machine translation (2026-12), please review.
+msgctxt "@action:button"
+msgid "Install with Flatpak"
+msgstr "Установити з Flatpak"
+
+# Machine translation (2026-12), please review.
+msgid "With a date in the past, websites and updates may stop working."
+msgstr "Якщо дата встановлена в минулому, сайти та оновлення можуть перестати працювати."
+
+# Machine translation (2026-12), please review.
+msgctxt "@option:check"
+msgid "Show the battery percentage on the taskbar"
+msgstr "Показувати заряд батареї у відсотках на панелі завдань"

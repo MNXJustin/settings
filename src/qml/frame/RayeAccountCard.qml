@@ -22,18 +22,21 @@ HeroCard {
 
     HyperlinkButton {
         visible: AccountIdentity.signedIn
+        width: Math.min(implicitWidth, parent.width)
         font: Theme.captionStrong
         text: i18nc("@action:button opens account.rayelinux.com", "Manage your account")
         onClicked: Qt.openUrlExternally(AccountIdentity.manageUrl)
     }
     HyperlinkButton {
         visible: card.offered && !AccountIdentity.signedIn
+        width: Math.min(implicitWidth, parent.width)
         font: Theme.captionStrong
         text: i18nc("@action:button opens Accounts > Your info", "Sign in")
         onClicked: Router.navigate("accounts/your-info")
     }
     HyperlinkButton {
         visible: !card.offered && Router.has("online-accounts")
+        width: Math.min(implicitWidth, parent.width)
         font: Theme.captionStrong
         text: i18nc("@action:button opens Accounts > Email & accounts", "Add your online accounts")
         onClicked: Router.navigate("accounts/email")

@@ -66,6 +66,18 @@ private Q_SLOTS:
         QCOMPARE(turning, 1);
     }
 
+    // A downloaded set installs once "Restart now" (or the night restart)
+    // arms it; a restart from the Start menu leaves it waiting. The page
+    // used to promise the opposite.
+    void readyDoesNotPromiseAnyRestart()
+    {
+        QFile f(QStringLiteral(SOURCE_DIR "/src/qml/pages/update/UpdatePage.qml"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QString page = QString::fromUtf8(f.readAll());
+        QVERIFY(!page.contains(QStringLiteral("They install when you restart.")));
+        QVERIFY(page.contains(QStringLiteral("Updates are downloaded. Choose Restart now to install them.")));
+    }
+
     void states()
     {
         QCOMPARE(state(QStringLiteral("null")), QStringLiteral("never"));

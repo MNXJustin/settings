@@ -81,7 +81,11 @@ Item {
                     hoverEnabled: true
                     focusPolicy: step.last ? Qt.NoFocus : Qt.StrongFocus
                     padding: 0
-                    implicitWidth: implicitContentWidth
+                    // the page's own name never leaves the bar
+                    readonly property real room: crumbsBar.width
+                        - (crumbsBar.folded > 0 ? metrics.advanceWidth("…") + 2 * (crumbsBar._chevron + 2 * crumbsBar._gap)
+                                                : step.index * (crumbsBar._chevron + 2 * crumbsBar._gap))
+                    implicitWidth: step.last ? Math.min(implicitContentWidth, Math.max(0, room)) : implicitContentWidth
                     implicitHeight: implicitContentHeight
                     Accessible.role: step.last ? Accessible.StaticText : Accessible.Link
                     Accessible.name: step.modelData.folded ? i18nc("@action:button hidden parent pages", "More") : step.modelData.text
@@ -97,6 +101,9 @@ Item {
                         lineHeightMode: Text.FixedHeight
                         lineHeight: Theme.titleLineHeight
                         verticalAlignment: Text.AlignVCenter
+                        fontSizeMode: step.last ? Text.HorizontalFit : Text.FixedSize
+                        minimumPointSize: crumbsBar.font.pointSize * 0.6
+                        elide: step.last ? Text.ElideRight : Text.ElideNone
                         Accessible.ignored: true
                     }
                     background: Item {

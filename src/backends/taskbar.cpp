@@ -387,6 +387,17 @@ void TaskbarSettings::setBadges(bool on)
         writeShell("Badges", on);
 }
 
+bool TaskbarSettings::batteryPercent() const
+{
+    return shellBool("BatteryPercent", false);
+}
+
+void TaskbarSettings::setBatteryPercent(bool on)
+{
+    if (on != batteryPercent())
+        writeShell("BatteryPercent", on);
+}
+
 bool TaskbarSettings::flashing() const
 {
     return shellBool("Flashing", true);

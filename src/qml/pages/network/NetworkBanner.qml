@@ -77,7 +77,7 @@ Rectangle {
                 text: banner.network.connected ? banner.network.statusText
                     : banner.network.wording.offline
                 textFormat: Text.PlainText
-                elide: Text.ElideRight
+                wrapMode: Text.Wrap
                 font: Theme.body
                 color: banner.network.portal ? Theme.caution : Theme.textSecondary
                 horizontalAlignment: Text.AlignLeft

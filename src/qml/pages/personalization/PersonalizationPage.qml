@@ -19,9 +19,12 @@ PageScaffold {
     readonly property url rayeWallpaper: background.wallpapers.length > 0 ? background.wallpapers[0].preview : ""
 
     banner: Component {
-        RowLayout {
-            spacing: Theme.s7
+        GridLayout {
+            columns: width >= preview.implicitWidth + columnSpacing + 280 ? 2 : 1
+            columnSpacing: Theme.s7
+            rowSpacing: Theme.s5
             PersonalizationPreview {
+                id: preview
                 Layout.alignment: Qt.AlignTop
                 windows10: shellLook.windows10
                 image: background.mode === "picture" ? (background.previewImage.toString() !== "" ? background.previewImage : page.rayeWallpaper) : ""
@@ -32,6 +35,8 @@ PageScaffold {
                 Layout.alignment: Qt.AlignTop
                 spacing: Theme.s3
                 Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
                     text: i18nc("@title:group", "Select a theme to apply")
                     font: Theme.bodyStrong
                     color: Theme.text

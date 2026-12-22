@@ -10,6 +10,7 @@
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
+#include <QDBusReply>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDBusVariant>
@@ -74,6 +75,40 @@ void tellKwin(const QString &effect = QString())
         call << effect;
         bus.send(call);
     }
+}
+
+// Programs on X11 take the theme and size from the X resources.
+void tellX11Pointer(const QString &theme, int size)
+{
+    const QString xrdb = QStandardPaths::findExecutable(QStringLiteral("xrdb"));
+    if (xrdb.isEmpty())
+        return;
+    QProcess process;
+    process.start(xrdb, {QStringLiteral("-nocpp"), QStringLiteral("-merge")});
+    process.write("Xcursor.theme: " + theme.toUtf8() + "\nXcursor.size: " + QByteArray::number(size) + '\n');
+    process.closeWriteChannel();
+    process.waitForFinished(5000);
+}
+
+// The pointer's own signal: the window manager and running apps read the
+// theme and size again. 5 is KGlobalSettings::CursorChanged.
+void tellPointerChanged()
+{
+    QDBusMessage signal = QDBusMessage::createSignal(QStringLiteral("/KGlobalSettings"), QStringLiteral("org.kde.KGlobalSettings"),
+                                                     QStringLiteral("notifyChange"));
+    signal << 5 << 0;
+    QDBusConnection::sessionBus().send(signal);
+}
+
+// Without graphics acceleration (safe graphics, a card with no driver)
+// the window manager cannot run some effects. No answer counts as yes.
+bool effectSupported(const QString &effect)
+{
+    QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/Effects"),
+                                                       QStringLiteral("org.kde.kwin.Effects"), QStringLiteral("isEffectSupported"));
+    call << effect;
+    const QDBusReply<bool> reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 2000);
+    return !reply.isValid() || reply.value();
 }
 
 double roundOne(double value)
@@ -247,6 +282,7 @@ PointerSettings::PointerSettings(QObject *parent)
     , m_input(KSharedConfig::openConfig(QStringLiteral("kcminputrc")))
     , m_kwin(KSharedConfig::openConfig(QStringLiteral("kwinrc")))
     , m_themes(findThemes())
+    , m_shakeSupported(effectSupported(QStringLiteral("shakecursor")))
 {
 }
 
@@ -358,6 +394,12 @@ void PointerSettings::apply(const QString &theme, int size)
         g.writeEntry("cursorTheme", theme, KConfig::Notify);
         g.writeEntry("cursorSize", size, KConfig::Notify);
         m_input->sync();
+    }
+    // the tool does nothing when only the size changes, the theme being
+    // the current one already, so nothing else tells the desktop
+    if (sessionRunning()) {
+        tellX11Pointer(theme, size);
+        tellPointerChanged();
     }
     Q_EMIT changed();
 }

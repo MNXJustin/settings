@@ -22,6 +22,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
+#include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -483,6 +484,28 @@ private Q_SLOTS:
         }
         qInstallMessageHandler(previous);
         QVERIFY2(qmlWarnings.isEmpty(), qPrintable(qmlWarnings.join(QLatin1Char('\n'))));
+    }
+
+    // Someone who wants an old date can have it, and is told what it breaks
+    void olderYears()
+    {
+        QQmlEngine engine;
+        engine.rootContext()->setContextObject(new KLocalizedContext(&engine));
+        QQuickView view(&engine, nullptr);
+        view.resize(900, 700);
+        view.show();
+        QQmlComponent component(&engine, QUrl(QStringLiteral("qrc:/qt/qml/org/raye/settings/pages/time/DateTimeDialog.qml")));
+        std::unique_ptr<QObject> dialog(component.createWithInitialProperties({{QStringLiteral("parent"), QVariant::fromValue(view.contentItem())}}));
+        QVERIFY2(dialog, qPrintable(component.errorString()));
+        QSignalSpy chosen(dialog.get(), SIGNAL(chosen(QDateTime)));
+        for (const int year : {2018, 2027}) {
+            const QVariantMap when{{QStringLiteral("year"), year}, {QStringLiteral("month"), 5}, {QStringLiteral("day"), 9},
+                                   {QStringLiteral("hour"), 14}, {QStringLiteral("minute"), 30}};
+            QVERIFY(QMetaObject::invokeMethod(dialog.get(), "openAt", Q_ARG(QVariant, when)));
+            QCOMPARE(dialog->property("oldDate").toBool(), year < 2026);
+            QVERIFY(QMetaObject::invokeMethod(dialog.get(), "accept"));
+            QCOMPARE(chosen.takeLast().first().toDateTime(), QDateTime(QDate(year, 6, 9), QTime(14, 30)));
+        }
     }
 };
 

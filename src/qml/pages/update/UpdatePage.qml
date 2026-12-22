@@ -125,6 +125,11 @@ PageScaffold {
                                ? i18nc("@info %1 is a package name", "%1 couldn't be installed. We'll try again later.", page.status.errorDetail)
                                : i18nc("@info", "Updates couldn't be installed. We'll try again later.")
         case "firmware-failed": return i18nc("@info", "A firmware update couldn't be installed.")
+        case "elevation_denied": return i18nc("@info", "Updates need root access. Type the password of a sudo user to install them.")
+        case "elevation_unavailable": return i18nc("@info", "Raye Update can't ask for root access here. Sign in as a sudo user and try again.")
+        case "lock_busy": return i18nc("@info", "Another package operation is still running. Try again in a moment.")
+        case "rollback_unavailable": return i18nc("@info", "No pre-update restore point is available to roll back to.")
+        case "rollback_failed": return i18nc("@info", "Couldn't prepare the system rollback. Your current system was not changed.")
         case "check-no-start":
         case "check-failed": return i18nc("@info", "We couldn't start checking for updates. Try again in a moment.")
         default: return i18nc("@info", "Something went wrong. We'll try again later.")
@@ -290,7 +295,7 @@ PageScaffold {
                         case "armed": return i18nc("@info", "Save your work. The updates install while your PC restarts.")
                         case "restarting": return i18nc("@info", "Updates are installing now. Your PC restarts as soon as they finish. Save your work.")
                         case "restart": return page.status.state === "ready" || page.updateCount > 0
-                                               ? i18nc("@info", "Updates are downloaded. They install when you restart.")
+                                               ? i18nc("@info", "Updates are downloaded. Choose Restart now to install them.")
                                                : i18nc("@info", "Some updates were installed and need a restart to finish.")
                         case "downloading": return page.downloadText()
                         case "installing": return U.restartAfter(page.status)

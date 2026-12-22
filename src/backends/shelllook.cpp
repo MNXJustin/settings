@@ -7,6 +7,7 @@ namespace {
 const QString appearanceGroup = QStringLiteral("Appearance");
 const QString lookWindows11 = QStringLiteral("windows11");
 const QString lookWindows10 = QStringLiteral("windows10");
+const QString lookWindows7 = QStringLiteral("windows7");
 
 // the word a value stands for, or "" for one the shell does not know
 QString word(const QString &value)
@@ -14,6 +15,8 @@ QString word(const QString &value)
     const QString v = value.trimmed().toLower();
     if (v == lookWindows10 || v == QLatin1String("10") || v == QLatin1String("win10"))
         return lookWindows10;
+    if (v == lookWindows7 || v == QLatin1String("7") || v == QLatin1String("win7"))
+        return lookWindows7;
     if (v == lookWindows11 || v == QLatin1String("11") || v == QLatin1String("win11"))
         return lookWindows11;
     return QString();

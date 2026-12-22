@@ -351,6 +351,43 @@ private Q_SLOTS:
         QVERIFY(sent.contains(QStringLiteral("LC_TIME=en_GB.UTF-8")));
     }
 
+    // Ukrainian chosen on a PC where only English is generated: the file
+    // must not name uk_UA yet, or gettext drops every translation (Start,
+    // Files and Settings all in English) until the system has made it.
+    void aLanguageNotGeneratedYetKeepsAnInstalledLocale()
+    {
+        const QString installed = QStringLiteral("C.utf8\nen_US.utf8\n");
+        const QStringList producible{QStringLiteral("uk_UA.UTF-8"), QStringLiteral("en_US.UTF-8")};
+        RegionSettings r;
+        r.setInstalled(RegionSettings::parseLocales(installed), {QStringLiteral("uk")}, producible);
+        QSignalSpy asked(&r, &RegionSettings::systemLocaleRequested);
+
+        r.setLanguage(QStringLiteral("uk"));
+        const QString file = user(QStringLiteral("plasma-localerc"));
+        QCOMPARE(entry(file, QStringLiteral("Translations"), QStringLiteral("LANGUAGE")), QStringLiteral("uk:en_US"));
+        QCOMPARE(entry(file, QStringLiteral("Formats"), QStringLiteral("LANG")), QStringLiteral("en_US.UTF-8"));
+        for (const QString &key : RegionSettings::formatKeys)
+            QCOMPARE(entry(file, QStringLiteral("Formats"), key), QStringLiteral("en_US.UTF-8"));
+        // the system is still asked for the real one
+        QCOMPARE(asked.count(), 1);
+        QVERIFY(asked.takeFirst().first().toStringList().contains(QStringLiteral("LANG=uk_UA.UTF-8")));
+    }
+
+    // A file that already names a locale this PC lacks (written by an older
+    // Settings, or an administrator who said no) is put right at start.
+    void aMissingLocaleInTheFileIsRepaired()
+    {
+        writeFile(user(QStringLiteral("plasma-localerc")),
+                  "[Formats]\nLANG=uk_UA.UTF-8\nLC_TIME=uk_UA.UTF-8\n\n[Translations]\nLANGUAGE=uk:en_US\n");
+        RegionSettings r;
+        r.setInstalled(RegionSettings::parseLocales(QStringLiteral("C.utf8\nen_US.utf8\n")), {QStringLiteral("uk")});
+        r.repairMissingLocale();
+        const QString file = user(QStringLiteral("plasma-localerc"));
+        QCOMPARE(entry(file, QStringLiteral("Formats"), QStringLiteral("LANG")), QStringLiteral("en_US.UTF-8"));
+        QCOMPARE(entry(file, QStringLiteral("Formats"), QStringLiteral("LC_TIME")), QStringLiteral("en_US.UTF-8"));
+        QCOMPARE(entry(file, QStringLiteral("Translations"), QStringLiteral("LANGUAGE")), QStringLiteral("uk:en_US"));
+    }
+
     void formatWrites()
     {
         RegionSettings r;

@@ -16,6 +16,7 @@ class ShellLook : public QObject
     QML_ELEMENT
     Q_PROPERTY(QString look READ look WRITE setLook NOTIFY changed)
     Q_PROPERTY(bool windows10 READ windows10 NOTIFY changed)
+    Q_PROPERTY(bool windows7 READ windows7 NOTIFY changed)
 
 public:
     explicit ShellLook(QObject *parent = nullptr);
@@ -24,9 +25,10 @@ public:
     // anything but a known word or alias is ignored
     void setLook(const QString &look);
     bool windows10() const { return look() == QLatin1String("windows10"); }
+    bool windows7() const { return look() == QLatin1String("windows7"); }
 
-    // a value of the key as the shell reads it: its aliases (10, win10...)
-    // become the word they stand for, anything else is "windows11"
+    // a value of the key as the shell reads it: its aliases (10, win10, 7,
+    // win7...) become the word they stand for, anything else is "windows11"
     static QString normalize(const QString &value);
     static bool isWindows10(const KSharedConfigPtr &shellrc);
 

@@ -112,50 +112,64 @@ Item {
             }
         }
 
-        RowLayout {
+        GridLayout {
+            id: tools
+            // one line when the count, sort and filter fit on it
+            columns: width >= countText.implicitWidth + sortRow.implicitWidth + filterRow.implicitWidth
+                              + 2 * Theme.s3 ? 3 : 1
+            columnSpacing: Theme.s3
+            rowSpacing: Theme.s3
             Layout.fillWidth: true
             Layout.topMargin: Theme.s3
             Layout.bottomMargin: Theme.s2
-            spacing: Theme.s3
             Text {
+                id: countText
                 Layout.fillWidth: true
                 text: apps.loading ? i18nc("@info", "Looking for apps…")
                                    : i18ncp("@info", "%1 app found", "%1 apps found", apps.count)
                 font: Theme.caption
                 color: Theme.textSecondary
             }
-            Text {
-                text: i18nc("@label:listbox", "Sort by:")
-                font: Theme.body
-                color: Theme.textSecondary
+            RowLayout {
+                id: sortRow
+                spacing: Theme.s3
+                Text {
+                    text: i18nc("@label:listbox", "Sort by:")
+                    font: Theme.body
+                    color: Theme.textSecondary
+                }
+                ComboBox {
+                    id: sortBox
+                    property string searchId: "sort-apps"
+                    textRole: "text"
+                    valueRole: "value"
+                    model: [{ text: i18nc("@item:inlistbox sort apps", "Name (A to Z)"), value: "name" },
+                            { text: i18nc("@item:inlistbox sort apps", "Size (large to small)"), value: "size" },
+                            { text: i18nc("@item:inlistbox sort apps", "Date installed"), value: "date" }]
+                    Accessible.name: i18nc("@label:listbox", "Sort by")
+                    onActivated: apps.sortOrder = currentValue
+                }
             }
-            ComboBox {
-                id: sortBox
-                property string searchId: "sort-apps"
-                textRole: "text"
-                valueRole: "value"
-                model: [{ text: i18nc("@item:inlistbox sort apps", "Name (A to Z)"), value: "name" },
-                        { text: i18nc("@item:inlistbox sort apps", "Size (large to small)"), value: "size" },
-                        { text: i18nc("@item:inlistbox sort apps", "Date installed"), value: "date" }]
-                Accessible.name: i18nc("@label:listbox", "Sort by")
-                onActivated: apps.sortOrder = currentValue
-            }
-            Text {
-                text: i18nc("@label:listbox", "Filter by:")
-                font: Theme.body
-                color: Theme.textSecondary
-            }
-            ComboBox {
-                id: filterBox
-                property string searchId: "filter-apps"
-                textRole: "text"
-                valueRole: "value"
-                model: [{ text: i18nc("@item:inlistbox show apps", "All apps"), value: "all" },
-                        { text: i18nc("@item:inlistbox show apps", "Store apps"), value: "store" },
-                        { text: i18nc("@item:inlistbox show apps", "System apps"), value: "system" },
-                        { text: i18nc("@item:inlistbox show apps", "Windows programs"), value: "windows" }]
-                Accessible.name: i18nc("@label:listbox", "Filter by")
-                onActivated: apps.filter = currentValue
+            RowLayout {
+                id: filterRow
+                spacing: Theme.s3
+                Text {
+                    text: i18nc("@label:listbox", "Filter by:")
+                    font: Theme.body
+                    color: Theme.textSecondary
+                }
+                ComboBox {
+                    id: filterBox
+                    property string searchId: "filter-apps"
+                    textRole: "text"
+                    valueRole: "value"
+                    model: [{ text: i18nc("@item:inlistbox show apps", "All apps"), value: "all" },
+                            { text: i18nc("@item:inlistbox show apps", "Store apps"), value: "store" },
+                            { text: i18nc("@item:inlistbox show apps", "System apps"), value: "system" },
+                            { text: i18nc("@item:inlistbox show apps", "Windows programs"), value: "windows" }]
+                    Accessible.name: i18nc("@label:listbox", "Filter by")
+                    onActivated: apps.filter = currentValue
+                }
             }
         }
 
