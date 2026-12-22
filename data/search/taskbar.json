@@ -279,6 +279,8 @@
             "label_pt": "Mostrar a porcentagem da bateria na barra de tarefas",
             "label_it": "Mostra la percentuale della batteria sulla barra delle applicazioni",
             "label_uk": "Показувати відсоток заряду акумулятора на панелі завдань",
+            "label_hu": "Akkumulátor töltöttségének megjelenítése a tálcán (%)",
+            "label_ru": "Показывать заряд батареи в процентах на панели задач",
             "keywords": [
                 "battery percentage",
                 "battery level"
