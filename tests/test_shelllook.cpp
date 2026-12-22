@@ -183,6 +183,9 @@ private Q_SLOTS:
         QTest::newRow("case and spaces") << QStringLiteral(" Windows10 ") << QStringLiteral("windows10");
         QTest::newRow("10") << QStringLiteral("10") << QStringLiteral("windows10");
         QTest::newRow("win10") << QStringLiteral("win10") << QStringLiteral("windows10");
+        QTest::newRow("windows7") << QStringLiteral("windows7") << QStringLiteral("windows7");
+        QTest::newRow("7") << QStringLiteral("7") << QStringLiteral("windows7");
+        QTest::newRow("win7") << QStringLiteral(" Win7 ") << QStringLiteral("windows7");
         QTest::newRow("11") << QStringLiteral("11") << QStringLiteral("windows11");
         QTest::newRow("win11") << QStringLiteral("Win11") << QStringLiteral("windows11");
         QTest::newRow("unknown") << QStringLiteral("vista") << QStringLiteral("windows11");
