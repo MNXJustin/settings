@@ -94,6 +94,7 @@ private Q_SLOTS:
         QTest::addColumn<QString>("language");
         QTest::addColumn<QString>("file");
         QTest::addColumn<int>("width");
+        QTest::addColumn<QString>("title");
         const struct { const char *name, *file; int width; } pages[] = {
             {"home", "frame/HomeView.qml", 641},
             {"home-wide", "frame/HomeView.qml", 1008},
@@ -110,7 +111,11 @@ private Q_SLOTS:
         for (const QString language : {QStringLiteral("de"), QStringLiteral("ru")})
             for (const auto &page : pages)
                 QTest::addRow("%s-%s", qPrintable(language), page.name)
-                    << language << QString::fromLatin1(page.file) << page.width;
+                    << language << QString::fromLatin1(page.file) << page.width << QString();
+        // the launch screen's cards are 300 wide whatever the window
+        QTest::addRow("ru-hero-card-title")
+            << QStringLiteral("ru") << QStringLiteral("frame/HeroCard.qml") << 300
+            << QStringLiteral("У вас установлена последняя версия");
     }
 
     void pages()
@@ -118,6 +123,7 @@ private Q_SLOTS:
         QFETCH(QString, language);
         QFETCH(QString, file);
         QFETCH(int, width);
+        QFETCH(QString, title);
         KLocalizedString::setLanguages({language});
         // without the catalogue the test would read English and prove nothing
         const QString english = QStringLiteral("Select a theme to apply");
@@ -129,6 +135,8 @@ private Q_SLOTS:
         view.resize(width, 2400);
         view.setSource(QUrl(QStringLiteral("qrc:/qt/qml/org/raye/settings/") + file));
         QCOMPARE(view.status(), QQuickView::Ready);
+        if (!title.isEmpty())
+            view.rootObject()->setProperty("title", title);
         view.show();
         QVERIFY(QTest::qWaitForWindowExposed(&view));
         QTest::qWait(200);
