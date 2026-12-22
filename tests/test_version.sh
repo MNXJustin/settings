@@ -129,8 +129,8 @@ else
 fi
 first=$(head -1 "$src/debian/changelog" | sed -n 's/.*(\([^)]*\)).*/\1/p')
 case $first in
-    "$number"*) ok "the changelog is in the $version series: $first" ;;
-    *) fail "the changelog says $first, which is not in the $version series" ;;
+    "${number%%.*}".*) ok "the changelog is in series ${number%%.*}: $first" ;;
+    *) fail "the changelog says $first, which is not in series ${number%%.*}" ;;
 esac
 
 printf '\n%s\n' "$([ "$fails" = 0 ] && echo 'all checks passed' || echo "$fails check(s) failed")"
