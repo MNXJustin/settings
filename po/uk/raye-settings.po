@@ -12508,3 +12508,12 @@ msgstr "Установлює оновлення запущеної систем�
 msgctxt "@action:button"
 msgid "Install with Flatpak"
 msgstr "Установити з Flatpak"
+
+# Machine translation (2026-12), please review.
+msgid "With a date in the past, websites and updates may stop working."
+msgstr "Якщо дата встановлена в минулому, сайти та оновлення можуть перестати працювати."
+
+# Machine translation (2026-12), please review.
+msgctxt "@option:check"
+msgid "Show the battery percentage on the taskbar"
+msgstr "Показувати заряд батареї у відсотках на панелі завдань"

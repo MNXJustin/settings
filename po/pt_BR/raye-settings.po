@@ -12474,3 +12474,12 @@ msgstr "Instala as atualizações do sistema em uso junto com as atualizações 
 msgctxt "@action:button"
 msgid "Install with Flatpak"
 msgstr "Instalar com Flatpak"
+
+# Machine translation (2026-12), please review.
+msgid "With a date in the past, websites and updates may stop working."
+msgstr "Com uma data no passado, sites e atualizações podem parar de funcionar."
+
+# Machine translation (2026-12), please review.
+msgctxt "@option:check"
+msgid "Show the battery percentage on the taskbar"
+msgstr "Mostrar a porcentagem da bateria na barra de tarefas"
